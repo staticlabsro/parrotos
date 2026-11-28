@@ -1,0 +1,89 @@
+type: canvas
+display_name: Revenue Overview
+
+defaults:
+  time_range: "12w as of latest/d"
+  comparison_mode: time
+
+max_width: 1200
+
+filters:
+  enable: true
+
+rows:
+  - items:
+      - kpi_grid:
+          metrics_view: orders_metrics
+          measures:
+            - total_revenue
+            - order_count
+          comparison:
+            - delta
+            - percent_change
+        width: 12
+    height: 128px
+  - items:
+      - line_chart:
+          metrics_view: orders_metrics
+          title: Revenue trend
+          x:
+            type: temporal
+            field: time
+          y:
+            type: quantitative
+            field: total_revenue
+            zeroBasedOrigin: false
+            min: 400000
+          color: hsl(203,100%,38%)
+        width: 7
+      - donut_chart:
+          metrics_view: orders_metrics
+          title: Revenue by channel
+          measure:
+            type: quantitative
+            field: total_revenue
+          color:
+            type: nominal
+            field: channel
+          innerRadius: 62
+          labels:
+            show: true
+            format: percent
+        width: 5
+    height: 320px
+  - items:
+      - combo_chart:
+          metrics_view: orders_metrics
+          title: Revenue and orders
+          time_filters: tr=12w%20as%20of%20latest%2Fw&grain=week
+          x:
+            type: temporal
+            field: time
+          y1:
+            type: quantitative
+            field: total_revenue
+            zeroBasedOrigin: true
+            mark: bar
+          y2:
+            type: quantitative
+            field: order_count
+            zeroBasedOrigin: true
+            mark: line
+          color:
+            type: value
+            field: measures
+            legendOrientation: top
+        width: 7
+      - leaderboard:
+          metrics_view: orders_metrics
+          title: Top channels
+          measures:
+            - total_revenue
+          dimensions:
+            - channel
+          num_rows: 5
+          # Same window as the board, without the comparison columns: the tile
+          # is a ranked table, not a period-over-period card.
+          time_filters: tr=12w%20as%20of%20latest%2Fd
+        width: 5
+    height: 320px

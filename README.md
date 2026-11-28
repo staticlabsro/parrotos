@@ -3,8 +3,9 @@
 Agent-augmented business intelligence: connect a data source, describe your metrics as files, and
 get dashboards, an OLAP engine and an agent that explains what moved.
 
-![The Statsparrot dashboard on the retail orders demo: revenue and order KPIs, a revenue trend, a
-channel split and a combo chart](docs/images/dashboard.png)
+![The Statsparrot dashboard on the retail orders demo: twelve weeks of daily revenue and orders,
+a revenue trend with the prior period, a four-channel split, a weekly combo chart and a channel
+leaderboard](docs/images/dashboard.png)
 
 ## Use it locally
 

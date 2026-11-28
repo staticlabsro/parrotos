@@ -281,22 +281,14 @@ export default function App() {
 
                   <div className={agent.label === "Ask" ? "shot shot-chat" : "shot"}>
                     {agent.label === "Ask" ? (
-                      <div className="chat">
-                        <div className="chat-row">
-                          <p className="chat-user">Why did revenue dip on Nov 15?</p>
-                        </div>
-                        <div className="chat-row chat-row-bot">
-                          <span className="chat-avatar"><Parrot size={14} /></span>
-                          <div className="chat-body">
-                            <p>
-                              Net revenue fell 12.4% because the Oslo warehouse paused fulfilment for two days. Orders recovered on
-                              Saturday.
-                            </p>
-                            <span className="chat-meta">3.1s · 1.2M rows · read-only · model rev 6f2c1a</span>
-                          </div>
-                        </div>
-                        <div className="chat-input">Ask a follow-up…</div>
-                      </div>
+                      <picture>
+                        <source media="(max-width: 720px)" srcSet="/shots/app-chat-mobile.png" />
+                        <img
+                          className="app-img shot-img"
+                          src="/shots/app-chat.png"
+                          alt="The Statsparrot Ask panel: a revenue question answered with a daily chart and the SQL behind it"
+                        />
+                      </picture>
                     ) : (
                       <img
                         className="app-img shot-img"

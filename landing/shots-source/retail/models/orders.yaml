@@ -1,0 +1,75 @@
+type: model
+connector: duckdb
+
+# 210 days of synthetic retail orders, one row per day per sales channel.
+# The series ends on current_date, has a mild weekday seasonality, gentle growth
+# and a two-day fulfilment dip on 2026-11-15/16 (the Oslo warehouse story on the
+# site): normal days land near $480-493k of revenue, the dip days drop to
+# ~$426.4k (-12.4%) while orders stay at a believable ~3,000-3,130/day.
+#
+# Deterministic by design: the wobble comes from sine waves, not random(), so
+# re-running the project produces the same charts.
+sql: |
+  with days as (
+    select
+      range as i,
+      (current_date - (209 - range) * interval 1 day)::date as time
+    from range(0, 210)
+  ),
+  channel_params as (
+    select * from (values
+      ('web',     0.46, 1.04, 0.64),
+      ('email',   0.24, 0.92, 0.60),
+      ('partner', 0.19, 1.14, 0.49),
+      ('retail',  0.11, 0.88, 0.43)
+    ) as t(channel, order_share, aov_multiplier, margin_rate)
+  ),
+  weekday_params as (
+    select * from (values
+      (0, 0.996), -- Sunday
+      (1, 1.000), -- Monday
+      (2, 0.997), -- Tuesday
+      (3, 1.000), -- Wednesday
+      (4, 1.002), -- Thursday
+      (5, 1.005), -- Friday
+      (6, 1.000)  -- Saturday
+    ) as t(weekday, seasonality)
+  ),
+  daily as (
+    select
+      d.i,
+      d.time,
+      cast(round(
+        2985.0
+        * w.seasonality
+        * (1 + 0.04 * d.i / 209.0)
+        * (1 + 0.006 * sin(d.i * 0.85 + 3.0) + 0.005 * sin(d.i * 2.40 + 1.10))
+        * case
+            when d.time = date '2026-11-15' then 0.8786
+            when d.time = date '2026-11-16' then 0.8678
+            else 1.0
+          end
+      ) as integer) as day_orders
+    from days d
+    join weekday_params w on w.weekday = extract(dow from d.time)
+  ),
+  priced as (
+    select
+      d.time,
+      c.channel,
+      cast(round(d.day_orders * c.order_share) as integer) as orders,
+      d.day_orders * c.order_share
+        * 155.0
+        * (1 + 0.006 * sin(d.i * 0.60 + 2.0))
+        * c.aov_multiplier as revenue,
+      c.margin_rate
+    from daily d
+    cross join channel_params c
+  )
+  select
+    time,
+    channel,
+    orders,
+    cast(round(revenue) as integer) as revenue,
+    cast(round(revenue * margin_rate) as integer) as gross_margin
+  from priced

@@ -1152,78 +1152,6 @@ h4 {
   }
 }
 
-/* --------------------------------------------------------------- ai chat
-   The assistant view stays a conversation: no charts, just the thread. */
-.chat {
-  position: absolute;
-  inset: 26px 26px 0 26px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 22px;
-  border-radius: 10px 10px 0 0;
-  background: #101214;
-  box-shadow: 0 24px 50px -30px rgba(20, 12, 8, 0.5);
-}
-
-.chat-row {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.chat-user {
-  margin: 0;
-  max-width: 70%;
-  padding: 10px 14px;
-  border-radius: 12px 12px 4px 12px;
-  background: #1e2125;
-  color: #e8eaed;
-  font-size: 14px;
-}
-
-.chat-row-bot {
-  justify-content: flex-start;
-  gap: 10px;
-}
-
-.chat-avatar {
-  flex: 0 0 24px;
-  height: 24px;
-  display: grid;
-  place-items: center;
-  border-radius: 6px;
-  background: #0079c2;
-}
-
-.chat-body {
-  max-width: 78%;
-}
-
-.chat-body p {
-  margin: 0 0 8px;
-  padding: 12px 14px;
-  border-radius: 4px 12px 12px 12px;
-  background: #16181b;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #e8eaed;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.chat-meta {
-  font-size: 11.5px;
-  color: #8f979f;
-}
-
-.chat-input {
-  margin-top: auto;
-  padding: 12px 14px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #7d858d;
-  font-size: 13.5px;
-}
-
 /* --------------------------------------------------- image proportion fix
    Fill the panel instead of letterboxing: cover keeps the screenshot's own
    ratio and lets the panel crop it, so nothing is squashed or floating. */
@@ -1290,11 +1218,6 @@ h4 {
   margin: 0;
 }
 
-.chat {
-  inset: 22px auto 0 22px;
-  width: 46%;
-}
-
 .panel {
   height: 470px;
   padding: 30px 0 0;
@@ -1306,11 +1229,6 @@ h4 {
 }
 
 @media (max-width: 720px) {
-  .chat {
-    width: auto;
-    right: 22px;
-  }
-
   .panel {
     height: 300px;
   }
@@ -1328,17 +1246,6 @@ h4 {
   left: 9%;
   right: 9%;
   height: auto;
-}
-
-.chat {
-  inset: auto 24% 0 24%;
-  width: auto;
-}
-
-@media (max-width: 720px) {
-  .chat {
-    inset: auto 12px 0 12px;
-  }
 }
 
 /* --------------------------------------------------- hero install command */
@@ -1464,10 +1371,6 @@ h4 {
     max-width: none;
     left: 16px;
     bottom: -70px;
-  }
-
-  .chat {
-    inset: auto 14px 0 14px;
   }
 
   .panel {
@@ -1626,13 +1529,21 @@ h4 {
   border: 1px solid var(--rule);
 }
 
-/* ------------------------------- chat panel and varied crops in the rows */
+/* ------------------------------- chat panel and varied crops in the rows
+   The Ask panel is a full panel, so its frame takes the image's own height:
+   the screenshot is not cropped and the follow-up composer stays visible. */
 .shot-chat {
-  height: 330px;
+  height: auto;
 }
 
-.chat {
-  width: 56%;
+/* reserve the PNG's height before it loads, so the page does not shift */
+.shot-chat picture {
+  display: block;
+  width: 100%;
+}
+
+.shot-chat .app-img {
+  aspect-ratio: 1200 / 760;
 }
 
 .row:nth-child(2) .shot .app-img { object-position: 40% bottom; }
@@ -1651,11 +1562,19 @@ h4 {
   }
 
   .shot-chat {
-    height: 260px;
+    height: auto;
   }
 
-  .chat {
-    inset: auto 12px 0 12px;
+  /* on small screens the other shots are fixed-size crops; the Ask panel swaps
+     to its portrait phone screenshot and is shown whole, so the floating
+     composer is never cut off */
+  .shot-chat .app-img {
+    position: static;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 390 / 844;
+    left: auto;
+    bottom: auto;
   }
 }
 

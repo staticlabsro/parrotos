@@ -1,0 +1,20 @@
+type: explore
+
+display_name: Orders Explorer
+metrics_view: orders_metrics
+dimensions: "*"
+measures: "*"
+
+defaults:
+  time_range: "12w as of latest/d"
+  comparison_mode: time
+
+time_ranges:
+  - P7D
+  - P14D
+  - P4W
+  - P12W
+  - statsparrot-TD
+  - statsparrot-WTD
+  - statsparrot-MTD
+  - statsparrot-YTD

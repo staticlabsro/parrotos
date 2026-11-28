@@ -3,6 +3,10 @@
 Agent-augmented business intelligence: connect a data source, describe your metrics as files, and
 get dashboards, an OLAP engine and an agent that explains what moved.
 
+![The Statsparrot dashboard on the retail orders demo: twelve weeks of daily revenue and orders,
+a revenue trend with the prior period, a four-channel split, a weekly combo chart and a channel
+leaderboard](docs/images/dashboard.png)
+
 ## Use it locally
 
 Prebuilt binaries exist for macOS (arm64) and Linux (amd64). Building from a checkout needs Go 1.26,

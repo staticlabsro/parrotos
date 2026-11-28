@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Statsparrot — Ask panel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      // ?mobile=1 renders the portrait/phone mode. Both modes share this markup
+      // and the same copy; capture.mjs loads the flag for app-chat-mobile.png.
+      if (location.search.includes("mobile") || location.hash.includes("mobile")) {
+        document.documentElement.classList.add("mobile");
+      }
+    </script>
+    <style>
+      /* Standalone mock of the product's Ask panel. Rendered at 1200x760
+         (desktop) and 390x844 (mobile, ?mobile=1) and captured by capture.mjs;
+         not part of the landing bundle. */
+
+      :root {
+        --bg: #0e1012;
+        --head: #15181b;
+        --chrome: #101315;
+        --surface: #171a1e;
+        --field: #191d22;
+        --text: #e8eaed;
+        --text-2: #c3c8cf;
+        --muted: #979da6;
+        --muted-2: #7b838c;
+        --rule: rgba(255, 255, 255, 0.075);
+        --rule-2: rgba(255, 255, 255, 0.13);
+        --accent: #4cc2ff;
+        --accent-2: #30a9eb;
+        --brand: #0079c2;
+        --down: #f0565c;
+        --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        height: 100%;
+      }
+
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .app {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        overflow: hidden;
+        background:
+          radial-gradient(90% 60% at 50% -20%, rgba(0, 121, 194, 0.12), transparent 70%),
+          var(--bg);
+      }
+
+      /* ----------------------------------------------------------- header */
+      .head {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        height: 60px;
+        padding: 0 30px;
+        border-bottom: 1px solid var(--rule);
+        background: var(--head);
+      }
+
+      .mark {
+        flex: 0 0 auto;
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.09);
+      }
+
+      .head-titles {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .head-title {
+        font-size: 14.5px;
+        font-weight: 600;
+        letter-spacing: -0.005em;
+        white-space: nowrap;
+      }
+
+      .head-divider {
+        width: 1px;
+        height: 16px;
+        background: var(--rule-2);
+      }
+
+      .head-project {
+        overflow: hidden;
+        font-size: 12.5px;
+        color: var(--muted-2);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .head-detail {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-left: auto;
+        font-size: 12px;
+        color: var(--muted);
+        letter-spacing: 0.005em;
+        white-space: nowrap;
+      }
+
+      .head-detail svg {
+        display: block;
+        color: var(--muted-2);
+      }
+
+      .head-detail em {
+        font-style: normal;
+        color: var(--muted-2);
+      }
+
+      /* ----------------------------------------------------------- thread */
+      .thread {
+        position: relative;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        padding: 28px 48px 170px;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+
+      .thread::-webkit-scrollbar {
+        display: none;
+      }
+
+      .conv {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: 1024px;
+        margin: 0 auto;
+      }
+
+      .msg-user {
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      .msg-user p {
+        max-width: 66%;
+        margin: 0;
+        padding: 10px 15px;
+        border: 1px solid var(--rule);
+        border-radius: 14px 14px 5px 14px;
+        background: #1d2126;
+        color: var(--text);
+        font-size: 14px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+      }
+
+      .answer {
+        display: grid;
+        grid-template-columns: 28px minmax(0, 1fr);
+        gap: 0 13px;
+        margin-top: 24px;
+      }
+
+      .avatar {
+        width: 26px;
+        height: 26px;
+        margin-top: 1px;
+        border-radius: 7px;
+      }
+
+      .answer-body {
+        min-width: 0;
+      }
+
+      .who {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 28px;
+        margin-top: -1px;
+      }
+
+      .who b {
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .who .pill {
+        padding: 1px 7px;
+        border: 1px solid var(--rule);
+        border-radius: 999px;
+        font-size: 10.5px;
+        color: var(--muted-2);
+        letter-spacing: 0.01em;
+      }
+
+      .who .sep {
+        color: var(--muted-2);
+        font-size: 11.5px;
+      }
+
+      .who .steps {
+        font-size: 11.5px;
+        color: var(--muted-2);
+      }
+
+      .answer-text {
+        max-width: 780px;
+        margin: 7px 0 0;
+        font-size: 14.5px;
+        line-height: 1.6;
+        color: var(--text-2);
+        text-wrap: balance;
+      }
+
+      .answer-text b {
+        color: var(--text);
+        font-weight: 600;
+      }
+
+      /* ------------------------------------------------------------ chart */
+      .chart {
+        margin: 18px 0 0;
+        padding: 13px 18px 10px;
+        border: 1px solid var(--rule);
+        border-radius: 12px;
+        background: linear-gradient(180deg, #181c20 0%, #14171a 100%);
+        box-shadow: 0 14px 34px -26px rgba(0, 0, 0, 0.9);
+      }
+
+      .chart-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 24px;
+      }
+
+      .kpi {
+        display: flex;
+        align-items: baseline;
+        gap: 9px;
+        min-width: 0;
+      }
+
+      .kpi-label {
+        font-size: 12px;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+
+      .kpi-value {
+        font-size: 21px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        color: var(--text);
+      }
+
+      .kpi-delta {
+        padding: 1px 6px;
+        border-radius: 5px;
+        background: rgba(240, 86, 92, 0.1);
+        color: var(--down);
+        font-size: 11.5px;
+        font-weight: 500;
+      }
+
+      .kpi-vs {
+        font-size: 11.5px;
+        color: var(--muted-2);
+        white-space: nowrap;
+      }
+
+      .legend {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding-top: 4px;
+        font-size: 11.5px;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+
+      .legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .legend i {
+        width: 13px;
+        height: 2px;
+        border-radius: 2px;
+      }
+
+      .legend .now {
+        background: var(--accent);
+      }
+
+      .legend .prior {
+        background: #79838e;
+        opacity: 0.6;
+      }
+
+      .plot {
+        position: relative;
+        height: 212px;
+        margin-top: 8px;
+      }
+
+      .plot svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+
+      /* hover state, captured in the shot */
+      .tip {
+        position: absolute;
+        z-index: 2;
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        padding: 7px 10px;
+        border: 1px solid var(--rule-2);
+        border-radius: 8px;
+        background: #1d2228;
+        box-shadow: 0 12px 26px -14px rgba(0, 0, 0, 0.85);
+        white-space: nowrap;
+        pointer-events: none;
+        transform: translate(-50%, -100%);
+      }
+
+      .tip-date {
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .tip b {
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+
+      .tip-note {
+        font-size: 10.5px;
+        color: var(--accent);
+      }
+
+      /* ---------------------------------------------------- answer footer */
+      .answer-foot {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-top: 12px;
+        min-height: 28px;
+      }
+
+      .meta {
+        font-size: 11.5px;
+        color: var(--muted-2);
+        letter-spacing: 0.005em;
+        white-space: nowrap;
+      }
+
+      .foot-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-left: auto;
+      }
+
+      .ghost {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border: 1px solid transparent;
+        border-radius: 7px;
+        background: none;
+        color: var(--muted);
+        font: inherit;
+        font-size: 12px;
+        cursor: default;
+      }
+
+      .sql-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 11px;
+        border: 1px solid var(--rule-2);
+        border-radius: 7px;
+        background: rgba(255, 255, 255, 0.025);
+        color: var(--text-2);
+        font: inherit;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: default;
+      }
+
+      .sql-btn svg {
+        color: var(--muted);
+      }
+
+      .sql-btn .chev {
+        color: var(--muted-2);
+      }
+
+      /* ------------------------------------------------- fade + composer
+         The thread dissolves into the panel instead of ending on a footer;
+         the composer floats above it. No separator, no hint row. */
+      .fade {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: 170px;
+        background: linear-gradient(
+          180deg,
+          rgba(14, 16, 18, 0) 0%,
+          rgba(14, 16, 18, 0.72) 46%,
+          var(--bg) 88%
+        );
+        pointer-events: none;
+      }
+
+      .composer {
+        position: absolute;
+        right: 24px;
+        bottom: 24px;
+        left: 24px;
+        display: flex;
+        justify-content: center;
+      }
+
+      .composer-field {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        width: 100%;
+        height: 60px;
+        padding: 0 10px 0 18px;
+        border: 1px solid var(--rule-2);
+        border-radius: 18px;
+        background: var(--field);
+        box-shadow:
+          0 22px 44px -20px rgba(0, 0, 0, 0.85),
+          0 1px 0 rgba(255, 255, 255, 0.04) inset;
+      }
+
+      .attach {
+        display: grid;
+        flex: 0 0 auto;
+        place-items: center;
+        color: var(--muted-2);
+      }
+
+      .placeholder {
+        flex: 1;
+        overflow: hidden;
+        font-size: 14px;
+        color: var(--muted-2);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .send {
+        display: grid;
+        flex: 0 0 auto;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--brand);
+        color: #fff;
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.16) inset;
+      }
+
+      /* ================================================================ */
+      /* mobile / portrait mode (?mobile=1): 390x844 phone screen           */
+      /* ================================================================ */
+
+      html.mobile .head {
+        height: 54px;
+        padding: 0 16px;
+        gap: 10px;
+      }
+
+      html.mobile .mark {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+      }
+
+      html.mobile .head-titles {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0;
+        line-height: 1.3;
+      }
+
+      html.mobile .head-title {
+        font-size: 14px;
+      }
+
+      html.mobile .head-divider {
+        display: none;
+      }
+
+      html.mobile .head-project {
+        font-size: 10.5px;
+      }
+
+      html.mobile .head-detail {
+        gap: 5px;
+        font-size: 10.5px;
+      }
+
+      html.mobile .detail-extra {
+        display: none;
+      }
+
+      /* the phone thread starts under the header and scrolls under the floating
+         composer; no dead space above the first message */
+      html.mobile .thread {
+        display: flex;
+        flex-direction: column;
+        padding: 24px 18px 152px;
+      }
+
+      html.mobile .conv {
+        max-width: none;
+      }
+
+      html.mobile .msg-user p {
+        max-width: 84%;
+        padding: 11px 15px;
+        border-radius: 13px 13px 5px 13px;
+        font-size: 15px;
+      }
+
+      html.mobile .answer {
+        grid-template-columns: 24px minmax(0, 1fr);
+        gap: 0 11px;
+        margin-top: 32px;
+      }
+
+      html.mobile .avatar {
+        width: 22px;
+        height: 22px;
+        margin-top: 1px;
+        border-radius: 6px;
+      }
+
+      html.mobile .who {
+        height: 22px;
+        gap: 6px;
+      }
+
+      html.mobile .who b {
+        font-size: 12.5px;
+      }
+
+      html.mobile .who .pill,
+      html.mobile .who .sep,
+      html.mobile .who .steps {
+        display: none;
+      }
+
+      html.mobile .answer-text {
+        max-width: none;
+        margin-top: 7px;
+        font-size: 15.5px;
+        line-height: 1.6;
+      }
+
+      html.mobile .chart {
+        margin-top: 24px;
+        padding: 11px 12px 9px;
+        border-radius: 12px;
+      }
+
+      html.mobile .chart-top {
+        gap: 10px;
+      }
+
+      html.mobile .kpi {
+        gap: 6px;
+      }
+
+      html.mobile .kpi-label {
+        font-size: 11.5px;
+      }
+
+      html.mobile .kpi-value {
+        font-size: 19px;
+      }
+
+      html.mobile .kpi-delta {
+        padding: 0 5px;
+        font-size: 11px;
+      }
+
+      html.mobile .kpi-vs {
+        font-size: 11px;
+      }
+
+      html.mobile .legend,
+      html.mobile .tip {
+        display: none;
+      }
+
+      html.mobile .plot {
+        height: 112px;
+        margin-top: 6px;
+      }
+
+      html.mobile .answer-foot {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        margin-top: 22px;
+        min-height: 0;
+      }
+
+      html.mobile .meta {
+        font-size: 11.5px;
+      }
+
+      html.mobile .ghost {
+        display: none;
+      }
+
+      html.mobile .sql-btn {
+        gap: 6px;
+        padding: 6px 11px;
+        font-size: 12px;
+      }
+
+      html.mobile .foot-actions {
+        margin-left: 0;
+      }
+
+      html.mobile .fade {
+        height: 190px;
+      }
+
+      html.mobile .composer {
+        right: 16px;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        left: 16px;
+      }
+
+      html.mobile .composer-field {
+        height: 56px;
+        padding: 0 8px 0 15px;
+        gap: 11px;
+        border-radius: 16px;
+      }
+
+      html.mobile .placeholder {
+        font-size: 13.5px;
+      }
+
+      html.mobile .send {
+        width: 42px;
+        height: 42px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header class="head">
+        <svg class="mark" viewBox="0 0 550 550" fill="none" aria-hidden="true">
+          <rect width="550" height="550" rx="82" fill="#0079C2" />
+          <path d="M217 226L524 100C477.167 112.167 380.2 137.5 367 141.5C259.8 99.5 222.333 180.333 217 226Z" fill="#EFEFEF" />
+          <path d="M348.5 207L159.5 484.5L173 333.5L21 295.5L348.5 207Z" fill="#F0ECEC" />
+        </svg>
+        <div class="head-titles">
+          <span class="head-title">Ask</span>
+          <span class="head-divider"></span>
+          <span class="head-project">Northwind · retail orders</span>
+        </div>
+        <span class="head-detail">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="5" y="10" width="14" height="10" rx="2.2" stroke="currentColor" stroke-width="1.8" />
+            <path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          read-only <span class="detail-extra"><em>·</em> DuckDB <em>·</em> 1.2M rows</span>
+        </span>
+      </header>
+
+      <div class="thread">
+        <div class="conv">
+          <div class="msg-user">
+            <p>Why did revenue dip on Nov 15?</p>
+          </div>
+
+          <div class="answer">
+            <svg class="avatar" viewBox="0 0 550 550" fill="none" aria-hidden="true">
+              <rect width="550" height="550" rx="82" fill="#0079C2" />
+              <path d="M217 226L524 100C477.167 112.167 380.2 137.5 367 141.5C259.8 99.5 222.333 180.333 217 226Z" fill="#EFEFEF" />
+              <path d="M348.5 207L159.5 484.5L173 333.5L21 295.5L348.5 207Z" fill="#F0ECEC" />
+            </svg>
+
+            <div class="answer-body">
+              <div class="who">
+                <b>Statsparrot</b>
+                <span class="pill">answered</span>
+                <span class="sep">·</span>
+                <span class="steps">4 steps · 1 tool call</span>
+              </div>
+
+              <p class="answer-text">
+                Net revenue fell <b>12.4%</b> because the Oslo warehouse paused fulfilment for two
+                days. Orders recovered on Saturday.
+              </p>
+
+              <figure class="chart">
+                <div class="chart-top">
+                  <div class="kpi">
+                    <span class="kpi-label">Net revenue</span>
+                    <span class="kpi-value" id="kpi-value">$426.4k</span>
+                    <span class="kpi-delta" id="kpi-delta">−12.4%</span>
+                    <span class="kpi-vs">vs prior period</span>
+                  </div>
+                  <div class="legend">
+                    <span><i class="now"></i>This period</span>
+                    <span><i class="prior"></i>Prior period</span>
+                  </div>
+                </div>
+
+                <div class="plot" id="plot">
+                  <svg id="chart" role="img" aria-label="Daily net revenue from Sep 15 to Nov 30, 2026. The current period is below the prior period with a sharp dip on Nov 15."></svg>
+                  <div class="tip" id="tip">
+                    <span class="tip-date" id="tip-date">Nov 15</span>
+                    <b id="tip-value">$426.4k</b>
+                    <span class="tip-note">Oslo pause</span>
+                  </div>
+                </div>
+              </figure>
+
+              <div class="answer-foot">
+                <span class="meta">3.1s · 1.2M rows · read-only · model rev 6f2c1a</span>
+                <div class="foot-actions">
+                  <button class="ghost" type="button">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <rect x="9" y="9" width="11" height="11" rx="2.2" stroke="currentColor" stroke-width="1.8" />
+                      <path d="M5.5 15.5V5.8A1.8 1.8 0 0 1 7.3 4h9.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                    </svg>
+                    Copy
+                  </button>
+                  <button class="sql-btn" type="button">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M8.5 7 4 12l4.5 5M15.5 7 20 12l-4.5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    View SQL
+                    <svg class="chev" width="10" height="10" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M5 3.5 10 8l-5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fade" aria-hidden="true"></div>
+
+      <div class="composer">
+        <div class="composer-field">
+          <span class="attach">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M20 11.5 11.6 20a5 5 0 0 1-7.1-7.1l8.4-8.4a3.3 3.3 0 0 1 4.7 4.7l-8.4 8.4a1.7 1.7 0 0 1-2.4-2.4l7.7-7.7"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          <span class="placeholder">Ask a follow-up…</span>
+          <span class="send">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Deterministic series so the capture is reproducible: 77 daily points
+      // (Sep 15 – Nov 30, 2026). "Prior period" runs parallel, a touch above;
+      // the current line dips hard on Nov 14–15 (the Oslo fulfilment pause)
+      // and recovers over the following two days.
+      (() => {
+        const isMobile = document.documentElement.classList.contains("mobile");
+        const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const DAY = 86400000;
+        const start = Date.UTC(2026, 8, 15);
+        const count = 77;
+        const dipStart = 60; // Nov 14
+        const dipEnd = 61; // Nov 15
+
+        let seed = 20261115;
+        const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+
+        const dates = [];
+        const prior = [];
+        const current = [];
+        for (let i = 0; i < count; i++) {
+          const d = new Date(start + i * DAY);
+          dates.push(d);
+          const dow = d.getUTCDay();
+          const weekend = dow === 0 ? 0.975 : dow === 6 ? 0.99 : 1;
+          const base =
+            (470 + i * 0.5 + Math.sin(i / 6.3) * 9 + Math.sin(i / 2.9 + 0.8) * 3 + (rnd() - 0.5) * 4) *
+            weekend;
+          prior.push(base);
+          let v = base * 0.994;
+          if (i === dipStart) v = prior[i] * 0.88;
+          if (i === dipEnd) v = prior[i] * 0.876;
+          if (i === dipEnd + 1) v = prior[i] * 0.945;
+          if (i === dipEnd + 2) v = prior[i] * 0.995;
+          current.push(v);
+        }
+
+        const fmtK = (v) => "$" + v.toFixed(1) + "k";
+        const fmtAxis = (v) => "$" + Math.round(v) + "k";
+        const shortDate = (d) => MONTHS[d.getUTCMonth()] + " " + String(d.getUTCDate()).padStart(2, "0");
+        const fmtDelta = (v) => (v > 0 ? "+" : "−") + Math.abs(v).toFixed(1) + "%";
+
+        // header KPI and tooltip follow the dip day, so the copy and the pixels agree
+        const dip = dipEnd;
+        const dipDelta = (current[dip] / prior[dip] - 1) * 100;
+        document.getElementById("kpi-value").textContent = fmtK(current[dip]);
+        document.getElementById("kpi-delta").textContent = fmtDelta(dipDelta);
+        document.getElementById("tip-date").textContent = shortDate(dates[dip]);
+        document.getElementById("tip-value").textContent = fmtK(current[dip]);
+
+        const plot = document.getElementById("plot");
+        const svg = document.getElementById("chart");
+        const tip = document.getElementById("tip");
+        const W = plot.clientWidth;
+        const H = plot.clientHeight;
+        const pad = isMobile
+          ? { top: 5, right: 2, bottom: 17, left: 2 }
+          : { top: 16, right: 8, bottom: 24, left: 46 };
+        const x0 = pad.left;
+        const x1 = W - pad.right;
+        const y0 = pad.top;
+        const y1 = H - pad.bottom;
+
+        const values = current.concat(prior);
+        const lo = Math.min(...values);
+        const hi = Math.max(...values);
+        const step = 50;
+        const axisLo = Math.floor((lo - 12) / step) * step;
+        const axisHi = Math.ceil((hi + 12) / step) * step;
+        const X = (i) => x0 + (i / (count - 1)) * (x1 - x0);
+        const Y = (v) => y1 - ((v - axisLo) / (axisHi - axisLo)) * (y1 - y0);
+
+        // smooth-ish cubic path through the daily points
+        const linePath = (vals) => {
+          const pts = vals.map((v, i) => [X(i), Y(v)]);
+          let d = "M" + pts[0][0].toFixed(2) + " " + pts[0][1].toFixed(2);
+          for (let i = 0; i < pts.length - 1; i++) {
+            const p0 = pts[i - 1] || pts[i];
+            const p1 = pts[i];
+            const p2 = pts[i + 1];
+            const p3 = pts[i + 2] || p2;
+            const c1x = p1[0] + (p2[0] - p0[0]) / 6;
+            const c1y = p1[1] + (p2[1] - p0[1]) / 6;
+            const c2x = p2[0] - (p3[0] - p1[0]) / 6;
+            const c2y = p2[1] - (p3[1] - p1[1]) / 6;
+            d +=
+              " C" +
+              c1x.toFixed(2) +
+              " " +
+              c1y.toFixed(2) +
+              " " +
+              c2x.toFixed(2) +
+              " " +
+              c2y.toFixed(2) +
+              " " +
+              p2[0].toFixed(2) +
+              " " +
+              p2[1].toFixed(2);
+          }
+          return d;
+        };
+
+        const ns = "http://www.w3.org/2000/svg";
+        const el = (name, attrs) => {
+          const node = document.createElementNS(ns, name);
+          for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+          return node;
+        };
+
+        const defs = el("defs", {});
+        const grad = el("linearGradient", { id: "area", x1: "0", y1: "0", x2: "0", y2: "1" });
+        grad.appendChild(el("stop", { offset: "0%", "stop-color": "#30a9eb", "stop-opacity": "0.26" }));
+        grad.appendChild(el("stop", { offset: "100%", "stop-color": "#30a9eb", "stop-opacity": "0" }));
+        defs.appendChild(grad);
+        svg.appendChild(defs);
+
+        for (let v = axisLo; v <= axisHi; v += step) {
+          const y = Y(v);
+          svg.appendChild(el("line", { x1: 0, x2: W, y1: y, y2: y, stroke: "rgba(255,255,255,0.06)", "stroke-width": 1 }));
+          if (!isMobile) {
+            const label = el("text", { x: 2, y: y + 3.5, fill: "#6c747d", "font-size": "10.5", "font-family": "inherit" });
+            label.textContent = fmtAxis(v);
+            svg.appendChild(label);
+          }
+        }
+
+        // faint annotation band behind the two paused days
+        const stepX = X(1) - X(0);
+        svg.appendChild(
+          el("rect", {
+            x: X(dipStart) - stepX / 2,
+            y: y0 - 4,
+            width: stepX * 2,
+            height: y1 - (y0 - 4),
+            fill: "rgba(227, 163, 91, 0.08)",
+          }),
+        );
+
+        const areaPath = linePath(current) + " L" + X(count - 1).toFixed(2) + " " + y1 + " L" + X(0).toFixed(2) + " " + y1 + " Z";
+        svg.appendChild(el("path", { d: areaPath, fill: "url(#area)" }));
+        svg.appendChild(el("path", { d: linePath(prior), fill: "none", stroke: "#79838e", "stroke-opacity": "0.55", "stroke-width": "1.6", "stroke-linecap": "round", "vector-effect": "non-scaling-stroke" }));
+        svg.appendChild(el("path", { d: linePath(current), fill: "none", stroke: "#4cc2ff", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "vector-effect": "non-scaling-stroke" }));
+
+        // hover crosshair pinned to the dip, like a paused screenshot
+        const hx = X(dip);
+        svg.appendChild(el("line", { x1: hx, x2: hx, y1: y0 - 4, y2: y1, stroke: "rgba(255,255,255,0.22)", "stroke-width": "1", "stroke-dasharray": "3 4" }));
+        svg.appendChild(el("circle", { cx: hx, cy: Y(current[dip]), r: "6.5", fill: "#101214", stroke: "rgba(76,194,255,0.35)", "stroke-width": "4" }));
+        svg.appendChild(el("circle", { cx: hx, cy: Y(current[dip]), r: "3.6", fill: "#4cc2ff" }));
+
+        // x axis: month boundaries, with the dip date emphasised
+        // on the phone the dip keeps its label; the axis ends there so the
+        // last two dates cannot collide
+        const ticks = isMobile ? [0, 30, 61] : [0, 16, 30, 47, 61, 75];
+        for (const i of ticks) {
+          const x = X(i);
+          const anchor = i === 0 ? "start" : i === ticks[ticks.length - 1] ? "end" : "middle";
+          const label = el("text", {
+            x,
+            y: H - 4,
+            fill: i === dip ? "#c3c8cf" : "#6c747d",
+            "font-size": isMobile ? "9.5" : "10.5",
+            "font-family": "inherit",
+            "text-anchor": anchor,
+          });
+          label.textContent = shortDate(dates[i]);
+          svg.appendChild(label);
+        }
+
+        // place the tooltip just above the point, kept inside the plot
+        if (!isMobile) {
+          const pointY = Y(current[dip]);
+          tip.style.left = Math.min(Math.max(hx, 60), W - 60) + "px";
+          tip.style.top = Math.max(pointY - 12, 46) + "px";
+        }
+      })();
+    </script>
+  </body>
+</html>

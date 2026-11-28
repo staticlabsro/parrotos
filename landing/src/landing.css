@@ -1152,78 +1152,6 @@ h4 {
   }
 }
 
-/* --------------------------------------------------------------- ai chat
-   The assistant view stays a conversation: no charts, just the thread. */
-.chat {
-  position: absolute;
-  inset: 26px 26px 0 26px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 22px;
-  border-radius: 10px 10px 0 0;
-  background: #101214;
-  box-shadow: 0 24px 50px -30px rgba(20, 12, 8, 0.5);
-}
-
-.chat-row {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.chat-user {
-  margin: 0;
-  max-width: 70%;
-  padding: 10px 14px;
-  border-radius: 12px 12px 4px 12px;
-  background: #1e2125;
-  color: #e8eaed;
-  font-size: 14px;
-}
-
-.chat-row-bot {
-  justify-content: flex-start;
-  gap: 10px;
-}
-
-.chat-avatar {
-  flex: 0 0 24px;
-  height: 24px;
-  display: grid;
-  place-items: center;
-  border-radius: 6px;
-  background: #0079c2;
-}
-
-.chat-body {
-  max-width: 78%;
-}
-
-.chat-body p {
-  margin: 0 0 8px;
-  padding: 12px 14px;
-  border-radius: 4px 12px 12px 12px;
-  background: #16181b;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #e8eaed;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.chat-meta {
-  font-size: 11.5px;
-  color: #8f979f;
-}
-
-.chat-input {
-  margin-top: auto;
-  padding: 12px 14px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #7d858d;
-  font-size: 13.5px;
-}
-
 /* --------------------------------------------------- image proportion fix
    Fill the panel instead of letterboxing: cover keeps the screenshot's own
    ratio and lets the panel crop it, so nothing is squashed or floating. */
@@ -1290,11 +1218,6 @@ h4 {
   margin: 0;
 }
 
-.chat {
-  inset: 22px auto 0 22px;
-  width: 46%;
-}
-
 .panel {
   height: 470px;
   padding: 30px 0 0;
@@ -1306,11 +1229,6 @@ h4 {
 }
 
 @media (max-width: 720px) {
-  .chat {
-    width: auto;
-    right: 22px;
-  }
-
   .panel {
     height: 300px;
   }
@@ -1328,17 +1246,6 @@ h4 {
   left: 9%;
   right: 9%;
   height: auto;
-}
-
-.chat {
-  inset: auto 24% 0 24%;
-  width: auto;
-}
-
-@media (max-width: 720px) {
-  .chat {
-    inset: auto 12px 0 12px;
-  }
 }
 
 /* --------------------------------------------------- hero install command */
@@ -1396,5 +1303,321 @@ h4 {
 
   .install code {
     font-size: 12px;
+  }
+}
+
+/* ------------------------------------------------------------ slim top bar */
+.banner {
+  padding: 7px 20px;
+  font-size: 12.5px;
+}
+
+.nav-inner {
+  padding: 11px 40px;
+}
+
+.nav .brand {
+  font-size: 18px;
+}
+
+.nav-links {
+  font-size: 14px;
+  gap: 26px;
+}
+
+.nav-actions {
+  font-size: 14px;
+  gap: 16px;
+}
+
+.nav .pill {
+  padding: 8px 15px;
+  font-size: 13.5px;
+}
+
+@media (max-width: 720px) {
+  .nav-inner {
+    padding: 9px 20px;
+  }
+}
+
+/* ------------------------------------------------- mobile: fixed-size windows
+   On small screens the screenshot stops scaling with the container. It keeps a
+   fixed width, is anchored to the panel's bottom-left corner and is allowed to
+   run past the panel edges, where the gradient clips it. */
+@media (max-width: 720px) {
+  .stage {
+    height: 420px;
+  }
+
+  .stage-window {
+    left: 16px;
+    right: auto;
+    width: 540px;
+    top: 46px;
+    bottom: -70px;
+    height: auto;
+  }
+
+  .shot {
+    height: 250px;
+    padding: 16px 0 0 16px;
+  }
+
+  .shot .app-img {
+    position: absolute;
+    width: 540px;
+    height: auto;
+    max-width: none;
+    left: 16px;
+    bottom: -70px;
+  }
+
+  .panel {
+    height: 260px;
+    padding: 16px 0 0;
+  }
+
+  .panel-img {
+    position: absolute;
+    width: 540px;
+    max-width: none;
+    left: 16px;
+    bottom: -60px;
+    margin: 0;
+  }
+}
+
+/* containment for the fixed-size mobile windows */
+.panel {
+  position: relative;
+}
+
+.page {
+  overflow-x: clip;
+}
+
+/* the install command must not widen the page on small screens */
+@media (max-width: 720px) {
+  .install {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    padding: 10px 12px;
+    border-radius: 14px;
+  }
+
+  .install code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+  }
+
+  .install-copy {
+    margin-left: auto;
+  }
+}
+
+/* mobile chrome: keep the nav pill on one line, tighten the banner */
+@media (max-width: 720px) {
+  .nav .pill {
+    white-space: nowrap;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    gap: 6px;
+  }
+
+  .banner {
+    font-size: 12px;
+    padding: 6px 12px;
+    line-height: 1.35;
+  }
+}
+
+/* --------------------------------------------------- nav icon + card headroom */
+.gh {
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted);
+}
+
+.gh:hover {
+  color: var(--ink);
+}
+
+/* a little air above the window inside every gradient card */
+.shot {
+  padding-top: 34px;
+}
+
+.panel {
+  padding-top: 40px;
+}
+
+@media (max-width: 720px) {
+  .pill-get {
+    display: none;
+  }
+
+  .gh svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .shot {
+    padding-top: 24px;
+  }
+
+  .panel {
+    padding-top: 28px;
+  }
+}
+
+/* icon-only copy button */
+.install-copy {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: var(--muted);
+}
+
+.install-copy svg {
+  display: block;
+}
+
+.install-copy:hover {
+  color: var(--ink);
+}
+
+/* ------------------------------- install box: one line, scrolls, floating copy */
+.install {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 9px 9px 16px;
+  max-width: 100%;
+}
+
+.install-scroll {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding-right: 42px;
+  mask-image: linear-gradient(to right, #000 calc(100% - 34px), transparent);
+}
+
+.install-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.install-scroll code {
+  display: block;
+  white-space: nowrap;
+}
+
+.install-copy {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #fff;
+  border: 1px solid var(--rule);
+}
+
+/* ------------------------------- chat panel and varied crops in the rows
+   The Ask panel is a full panel, so its frame takes the image's own height:
+   the screenshot is not cropped and the follow-up composer stays visible. */
+.shot-chat {
+  height: auto;
+}
+
+/* reserve the PNG's height before it loads, so the page does not shift */
+.shot-chat picture {
+  display: block;
+  width: 100%;
+}
+
+.shot-chat .app-img {
+  aspect-ratio: 1200 / 760;
+}
+
+.row:nth-child(2) .shot .app-img { object-position: 40% bottom; }
+.row:nth-child(3) .shot .app-img { object-position: 60% bottom; }
+.row:nth-child(4) .shot .app-img { object-position: 45% bottom; }
+
+@media (max-width: 720px) {
+  .install {
+    padding: 8px 8px 8px 12px;
+    gap: 7px;
+  }
+
+  .install-scroll {
+    padding-right: 38px;
+    mask-image: linear-gradient(to right, #000 calc(100% - 30px), transparent);
+  }
+
+  .shot-chat {
+    height: auto;
+  }
+
+  /* on small screens the other shots are fixed-size crops; the Ask panel swaps
+     to its portrait phone screenshot and is shown whole, so the floating
+     composer is never cut off */
+  .shot-chat .app-img {
+    position: static;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 390 / 844;
+    left: auto;
+    bottom: auto;
+  }
+}
+
+/* let the command fade out before it reaches the floating copy button */
+.install-scroll {
+  padding-right: 58px;
+  mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent);
+}
+
+@media (max-width: 720px) {
+  .install-scroll {
+    padding-right: 54px;
+    mask-image: linear-gradient(to right, #000 calc(100% - 52px), transparent);
+  }
+}
+
+/* the command always stays on one line, scrolling instead of wrapping */
+.install code,
+.install-scroll code {
+  display: inline-block;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: keep-all;
+}
+
+/* the copy button sits at the frame's end, not on top of the text */
+.install-scroll {
+  padding-right: 0;
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+
+.install-copy {
+  position: static;
+  transform: none;
+  margin-left: auto;
+}
+
+/* on mobile the command and the copy button share one row */
+@media (max-width: 720px) {
+  .install {
+    flex-wrap: nowrap;
+    row-gap: 0;
+    padding: 8px 8px 8px 12px;
   }
 }

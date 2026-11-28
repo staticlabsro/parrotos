@@ -28,7 +28,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
           cache-dependency-path: landing/package-lock.json
 
@@ -44,4 +44,7 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: landing
+          # wrangler.jsonc uses the assets-only Worker config, which needs
+          # Wrangler 4; the action's default is still Wrangler 3.
+          wranglerVersion: "4"
           command: deploy

@@ -1,9 +1,5 @@
 /** Route prefixes that are exclusively preview mode */
-export const PREVIEW_ROUTE_PREFIXES = [
-  "/dashboards",
-  "/ai",
-  "/status",
-] as const;
+export const PREVIEW_ROUTE_PREFIXES = ["/dashboards", "/status"] as const;
 
 /** Route prefixes that are exclusively developer mode */
 export const DEVELOPER_ROUTE_PREFIXES = ["/files"] as const;
@@ -14,6 +10,9 @@ export const DEVELOPER_ROUTE_PREFIXES = ["/files"] as const;
  */
 export const PREVIEW_ALLOWED_PREFIXES = [
   ...PREVIEW_ROUTE_PREFIXES,
+  // The agent is shared between modes: it reads the same files the developer
+  // edits and the same dashboards the viewer opens.
+  "/ai",
   "/welcome",
   "/explore/",
   "/canvas/",
@@ -27,6 +26,7 @@ export const PREVIEW_ALLOWED_PREFIXES = [
  */
 export const DEVELOPER_ALLOWED_PREFIXES = [
   ...DEVELOPER_ROUTE_PREFIXES,
+  "/ai",
   "/welcome",
   "/explore/",
   "/canvas/",
@@ -38,7 +38,7 @@ export const DEVELOPER_ALLOWED_PREFIXES = [
 
 /**
  * Note: isPreviewRoute and isDeveloperRoute are intentionally not exhaustive.
- * Routes like /explore, /canvas, and /deploy are shared between modes and
+ * Routes like /explore, /canvas, /deploy and /ai are shared between modes and
  * match neither; they preserve the current mode without triggering a switch.
  * When adding new routes, decide whether they belong to a specific mode or
  * are shared, and update the appropriate prefix list if needed.

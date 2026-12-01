@@ -1,8 +1,10 @@
 <script lang="ts">
   import FullPageChat from "./layouts/fullpage/FullPageChat.svelte";
+
+  export let embedded = false;
 </script>
 
-<FullPageChat>
+<FullPageChat {embedded}>
   <svelte:fragment slot="sidebar-footer">
     <slot name="sidebar-footer" />
   </svelte:fragment>

@@ -39,6 +39,13 @@
   import { generatingCanvasFilePath } from "@statsparrot/web-common/features/canvas/ai-generation/generateCanvas";
 
   export let filePath: string;
+  // When set, file links are built against this prefix instead of the editor's
+  // route prefix. The shell sidebar uses it to open files in the editor while
+  // the surrounding page is not the editor itself.
+  export let hrefBase: string | undefined = undefined;
+  // Read-only trees (e.g. the shell sidebar outside the editor) keep the file
+  // links but drop the mutation menu and drag affordances.
+  export let readOnly = false;
   export let onRename: (filePath: string, isDir: boolean) => void;
   export let onDuplicate: (filePath: string, isDir: boolean) => void;
   export let onDelete: (filePath: string, isDir: boolean) => void;
@@ -88,7 +95,7 @@
   }
 
   function handleMouseDown(e: MouseEvent) {
-    if (isProtectedFile) return;
+    if (isProtectedFile || readOnly) return;
     onMouseDown(e, { id, filePath, isDir: false, kind: resourceKind });
   }
 </script>
@@ -104,7 +111,7 @@
     isDotFile
       ? 'hover:text-fg-secondary text-fg-muted '
       : 'text-fg-primary hover:text-fg-primary'}"
-    href={getFileHref(filePath)}
+    href={hrefBase ? `${hrefBase}${filePath}` : getFileHref(filePath)}
     {id}
     class:italic={$hasUnsavedChanges || $saving || isGenerating}
     onclick={fireTelemetry}
@@ -133,7 +140,7 @@
       {fileName}
     </span>
   </a>
-  {#if !protectedDirectory && !isProtectedFile}
+  {#if !protectedDirectory && !isProtectedFile && !readOnly}
     <DropdownMenu.Root bind:open={contextMenuOpen}>
       <DropdownMenu.Trigger>
         {#snippet child({ props })}

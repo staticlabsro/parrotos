@@ -15,6 +15,9 @@
   } from "@statsparrot/web-common/features/chat/layouts/fullpage/fullpage-store";
   import { projectChat } from "@statsparrot/web-common/features/project/chat-context";
 
+  // Inside the app shell the conversation list lives in the project sidebar.
+  export let embedded = false;
+
   const runtimeClient = useRuntimeClient();
 
   $: conversationManager = getConversationManager(runtimeClient, {
@@ -45,18 +48,20 @@
 
 <div class="chat-fullpage">
   <!-- Conversation List Sidebar -->
-  <ConversationSidebar
-    {conversationManager}
-    basePath="/ai"
-    collapsed={$conversationSidebarCollapsed}
-    onToggle={toggleConversationSidebar}
-    onConversationClick={() => {
-      chatInputComponent?.focusInput();
-    }}
-    onNewConversationClick={() => {
-      chatInputComponent?.focusInput();
-    }}
-  />
+  {#if !embedded}
+    <ConversationSidebar
+      {conversationManager}
+      basePath="/ai"
+      collapsed={$conversationSidebarCollapsed}
+      onToggle={toggleConversationSidebar}
+      onConversationClick={() => {
+        chatInputComponent?.focusInput();
+      }}
+      onNewConversationClick={() => {
+        chatInputComponent?.focusInput();
+      }}
+    />
+  {/if}
 
   <!-- Main Chat Area -->
   <div class="chat-main">
@@ -85,6 +90,11 @@
 
 <style lang="postcss">
   .chat-fullpage {
+    /* One column for the transcript and the composer; charts may grow past it
+       up to --chat-artifact. */
+    --chat-column: 48rem;
+    --chat-artifact: 66rem;
+
     display: flex;
     height: 100%;
     width: 100%;
@@ -125,7 +135,7 @@
 
   .chat-input-wrapper {
     width: 100%;
-    max-width: 48rem;
+    max-width: var(--chat-column);
     display: flex;
     flex-direction: column;
     gap: 0.5rem;

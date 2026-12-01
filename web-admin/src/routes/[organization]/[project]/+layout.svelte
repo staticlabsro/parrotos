@@ -37,11 +37,14 @@
     isPublicAlertPage,
     isPublicReportPage,
     isPublicURLPage,
-    isProjectWelcomePage,
   } from "@statsparrot/web-admin/features/navigation/nav-utils";
   import BranchDeploymentStopped from "@statsparrot/web-admin/features/branches/BranchDeploymentStopped.svelte";
   import ProjectBuilding from "@statsparrot/web-admin/features/projects/ProjectBuilding.svelte";
   import ProjectHeader from "../../../features/projects/header/ProjectHeader.svelte";
+  import ProjectRail from "../../../features/shell/ProjectRail.svelte";
+  import ProjectSidebar from "../../../features/shell/ProjectSidebar.svelte";
+  import ProjectTopbarActions from "../../../features/shell/ProjectTopbarActions.svelte";
+  import { projectPageTitle } from "../../../features/shell/page-title";
   import ProjectTabs from "@statsparrot/web-admin/features/projects/ProjectTabs.svelte";
   import { baseGetProjectQueryOptions } from "@statsparrot/web-admin/features/projects/project-query-options";
   import { resolveRuntimeConnection } from "@statsparrot/web-admin/features/projects/project-runtime";
@@ -58,6 +61,7 @@
     metricsService,
   } from "@statsparrot/web-common/metrics/initMetrics";
   import RuntimeProvider from "@statsparrot/web-common/runtime-client/v2/RuntimeProvider.svelte";
+  import AppShell from "@statsparrot/web-common/layout/shell/AppShell.svelte";
   import type { HTTPError } from "@statsparrot/web-common/lib/errors";
   import { queryClient } from "@statsparrot/web-common/lib/svelte-query/globalQueryClient.ts";
   import { getRuntimeServiceListResourcesQueryKey } from "@statsparrot/web-common/runtime-client";
@@ -92,7 +96,6 @@
   let onEditPage = $derived(isEditPage(page));
   let onInvitePage = $derived(isProjectInvitePage(page));
   let onPublicURLPage = $derived(isPublicURLPage(page));
-  let onWelcomePage = $derived(isProjectWelcomePage(page));
 
   // From root layout; passed through to header components
   let organizationPermissions = $derived(
@@ -296,6 +299,31 @@
   onDestroy(() => pageViewThrottler.cancel());
 </script>
 
+{#snippet rail()}
+  <ProjectRail
+    {organization}
+    {project}
+    {branchPrefix}
+    projectPermissions={runtime.projectPermissions ?? {}}
+    {organizationLogoUrl}
+  />
+{/snippet}
+
+{#snippet sidebar()}
+  <ProjectSidebar {organization} {project} {branchPrefix} />
+{/snippet}
+
+{#snippet topbarActions()}
+  <ProjectTopbarActions
+    {organization}
+    {project}
+    projectPermissions={runtime.projectPermissions ?? {}}
+    primaryBranch={projectData?.project?.primaryBranch}
+    manageOrgAdmins={organizationPermissions?.manageOrgAdmins}
+    manageOrgMembers={organizationPermissions?.manageOrgMembers}
+  />
+{/snippet}
+
 {#if error}
   <SlimProjectHeader
     {organization}
@@ -311,7 +339,7 @@
   />
 {:else if projectData}
   {#if onEditPage}
-    <!-- Edit layout manages its own runtime and header -->
+    <!-- Edit layout manages its own runtime, header and shell -->
     {@render children()}
   {:else if onInvitePage}
     <!-- Invite is admin-server-only and doesn't depend on the runtime, so we
@@ -337,8 +365,11 @@
         jwt={runtime.jwt}
         authContext={runtime.authContext}
       >
-        {#if !onWelcomePage}
+        {#if onPublicURLPage}
+          <!-- Public URLs, share links and tokenised reports are a viewer:
+               no project switching, no file tree, no agent history. -->
           <ProjectHeader
+            chrome="classic"
             {organization}
             {project}
             projectPermissions={runtime.projectPermissions}
@@ -358,8 +389,32 @@
               {branchPrefix}
             />
           {/if}
+          {@render children()}
+        {:else}
+          <!-- The rail replaces the old tab row; the header keeps only the
+               page's own controls, since project identity now lives in the
+               sidebar. -->
+          <AppShell
+            {rail}
+            {sidebar}
+            titlebarEnd={topbarActions}
+            title={projectPageTitle(page, project)}
+          >
+            <ProjectHeader
+              chrome="shell"
+              {organization}
+              {project}
+              projectPermissions={runtime.projectPermissions}
+              manageOrgAdmins={organizationPermissions?.manageOrgAdmins}
+              manageOrgMembers={organizationPermissions?.manageOrgMembers}
+              readProjects={organizationPermissions?.readProjects}
+              primaryBranch={projectData?.project?.primaryBranch}
+              {planDisplayName}
+              {organizationLogoUrl}
+            />
+            {@render children()}
+          </AppShell>
         {/if}
-        {@render children()}
       </RuntimeProvider>
     {/key}
   {:else}

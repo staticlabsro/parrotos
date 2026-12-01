@@ -3,14 +3,15 @@
 </script>
 
 <div class="chat-page-wrapper">
-  <LocalFullPageChat />
+  <LocalFullPageChat embedded />
   <!-- This slot isn't used, but its presence avoids a SvelteKit browser console warning. -->
   <slot />
 </div>
 
 <style lang="postcss">
   .chat-page-wrapper {
-    height: 100%;
+    flex: 1;
+    min-height: 0;
     width: 100%;
     overflow: hidden;
     display: flex;

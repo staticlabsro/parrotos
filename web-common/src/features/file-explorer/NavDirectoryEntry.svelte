@@ -28,6 +28,7 @@
   export let onRename: (filePath: string, isDir: boolean) => void;
   export let onDelete: (filePath: string, isDir: boolean) => void;
   export let onMouseDown: (e: MouseEvent, dragData: NavDragData) => void;
+  export let readOnly = false;
 
   const runtimeClient = useRuntimeClient();
 
@@ -88,7 +89,8 @@
   font-medium hover:bg-surface-hover"
   {id}
   onclick={() => toggleDirectory(dir)}
-  onmousedown={(e) => onMouseDown(e, { id, filePath: dir.path, isDir: true })}
+  onmousedown={(e) =>
+    !readOnly && onMouseDown(e, { id, filePath: dir.path, isDir: true })}
   style:padding-left="{padding}px"
   aria-controls={`nav-${dir.path}`}
   aria-expanded={expanded}
@@ -104,7 +106,7 @@
   >
     {dir.name}
   </span>
-  {#if !protectedDirectory}
+  {#if !protectedDirectory && !readOnly}
     <DropdownMenu.Root bind:open={contextMenuOpen}>
       <DropdownMenu.Trigger>
         {#snippet child({ props })}

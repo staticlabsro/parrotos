@@ -110,6 +110,7 @@
   class="chat-messages"
   class:sidebar={layout === "sidebar"}
   class:fullpage={layout === "fullpage"}
+  class:is-empty={isConversationEmpty}
   bind:this={messagesContainer}
 >
   {#if $getConversationQuery.isLoading}
@@ -145,7 +146,9 @@
       {:else if block.type === "working"}
         <WorkingBlock />
       {:else if block.type === "chart"}
-        <ChartBlock {block} {tools} />
+        <div class="chat-wide">
+          <ChartBlock {block} {tools} />
+        </div>
       {:else if block.type === "file-diff"}
         <FileDiffBlock {block} {tools} />
       {:else if block.type === "simple-tool-call-block"}
@@ -177,10 +180,43 @@
     @apply px-4;
   }
 
+  /*
+   * The transcript is a three-column grid: a centred text column of
+   * --chat-column, with the rest split either side. Text, tool calls and user
+   * messages stay in the middle column; a `.chat-wide` block (a chart) spans
+   * the whole grid and is capped by --chat-artifact, so a visualisation can be
+   * wider than the prose it answers without ever overflowing the pane.
+   */
   .chat-messages.fullpage {
-    @apply p-4;
-    @apply max-w-3xl mx-auto w-full;
-    @apply min-h-full;
+    --chat-column: 48rem;
+    --chat-artifact: 66rem;
+
+    @apply grid w-full mx-auto p-4 min-h-full;
+    grid-template-columns:
+      minmax(0, 1fr) minmax(0, var(--chat-column))
+      minmax(0, 1fr);
+    align-content: start;
+    row-gap: 0.5rem;
+  }
+
+  /* Nothing to lay out yet: keep the empty state on the old centred flex
+     column instead of a grid with a single, auto-sized row. */
+  .chat-messages.fullpage.is-empty {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .chat-messages.fullpage > :global(*) {
+    grid-column: 2;
+    min-width: 0;
+  }
+
+  .chat-messages.fullpage > :global(.chat-wide) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: min(100%, var(--chat-artifact));
+    min-width: 0;
   }
 
   .chat-empty {
@@ -213,6 +249,11 @@
   }
 
   @media (max-width: 640px) {
+    .chat-messages.fullpage {
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+
     .chat-messages.fullpage .chat-empty {
       padding-top: 2rem;
       padding-bottom: 2rem;

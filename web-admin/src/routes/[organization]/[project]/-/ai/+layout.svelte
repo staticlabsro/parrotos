@@ -24,7 +24,7 @@
 </script>
 
 <div class="chat-page-wrapper">
-  <ProjectChat>
+  <ProjectChat embedded>
     <svelte:fragment slot="sidebar-footer">
       <Button
         type="secondary"

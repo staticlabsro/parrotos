@@ -25,7 +25,8 @@
       <Button
         {...props}
         compact
-        type="secondary"
+        type="ghost"
+        rounded
         onClick={actions.toggleChat}
         active={$open}
       >

@@ -2,8 +2,6 @@
   import CanvasDashboardEmbed from "@statsparrot/web-common/features/canvas/CanvasDashboardEmbed.svelte";
   import { useRuntimeClient } from "@statsparrot/web-common/runtime-client/v2";
   import CanvasProvider from "@statsparrot/web-common/features/canvas/CanvasProvider.svelte";
-  import DashboardChat from "@statsparrot/web-common/features/chat/DashboardChat.svelte";
-  import { ResourceKind } from "@statsparrot/web-common/features/entity-management/resource-selectors.ts";
   import ErrorPage from "@statsparrot/web-common/components/ErrorPage.svelte";
   import { resetSelectedMockUserAfterNavigate } from "@statsparrot/web-common/features/dashboards/granular-access-policies/resetSelectedMockUserAfterNavigate";
   import { selectedMockUserStore } from "@statsparrot/web-common/features/dashboards/granular-access-policies/stores";
@@ -58,7 +56,6 @@
           <CanvasDashboardEmbed {canvasName} />
         </CanvasProvider>
       </div>
-      <DashboardChat kind={ResourceKind.Canvas} />
     </div>
   {/if}
 {/key}

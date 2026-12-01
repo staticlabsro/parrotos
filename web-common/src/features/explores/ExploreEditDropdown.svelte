@@ -30,7 +30,7 @@
 <DropdownMenu.Root>
   <DropdownMenu.Trigger>
     {#snippet child({ props })}
-      <Button {...props} type="secondary">
+      <Button {...props} type="secondary" rounded>
         Edit
         <CaretDownIcon />
       </Button>

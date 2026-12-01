@@ -52,6 +52,7 @@
 {#if directEditHref}
   <Button
     type="secondary"
+    rounded
     href={directEditHref}
     disabled={isLoading}
     onClick={handleDirectEdit}
@@ -61,6 +62,7 @@
 {:else}
   <Button
     type="secondary"
+    rounded
     disabled={isLoading}
     onClick={() => (dialogOpen = true)}
   >

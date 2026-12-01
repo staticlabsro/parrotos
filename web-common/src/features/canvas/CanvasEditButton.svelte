@@ -13,6 +13,6 @@
   let canvasFilePath = $derived($canvasQuery.data?.filePath ?? "");
 </script>
 
-<Button type="secondary" href={getFileHref(canvasFilePath)}
+<Button type="secondary" rounded href={getFileHref(canvasFilePath)}
   >{m.canvas_edit()}</Button
 >

@@ -167,6 +167,7 @@
       onClick={() =>
         hasRemoteChanges ? (remoteChangeDialog = true) : onDeploy()}
       type="primary"
+      rounded
     >
       <Rocket size={16} />
 

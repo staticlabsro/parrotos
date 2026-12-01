@@ -11,6 +11,7 @@
   import BannerCenter from "@statsparrot/web-common/components/banner/BannerCenter.svelte";
   import RepresentingUserBanner from "@statsparrot/web-common/features/authentication/RepresentingUserBanner.svelte";
   import { useProjectTitle } from "@statsparrot/web-common/features/project/selectors";
+  import { page } from "$app/stores";
   import ApplicationHeader from "@statsparrot/web-common/layout/ApplicationHeader.svelte";
   import AppShell from "@statsparrot/web-common/layout/shell/AppShell.svelte";
   import { useRuntimeClient } from "@statsparrot/web-common/runtime-client/v2";
@@ -24,9 +25,27 @@
   const projectTitle = $derived(
     $projectTitleQuery?.data ?? "Untitled Statsparrot Project",
   );
+
+  // The band names the section; the sidebar names the project and the page
+  // renders the document's own title.
+  const pageTitle = $derived.by(() => {
+    const path = $page.url.pathname.replace(/\/$/, "");
+
+    if (
+      path.startsWith("/dashboards") ||
+      path.startsWith("/explore") ||
+      path.startsWith("/canvas") ||
+      path.startsWith("/dashboard")
+    ) {
+      return "Dashboards";
+    }
+    if (path.startsWith("/ai")) return "Agent";
+    if (path.startsWith("/status")) return "Status";
+    return "Files";
+  });
 </script>
 
-<AppShell title={projectTitle}>
+<AppShell title={pageTitle}>
   {#snippet rail()}
     <LocalRail />
   {/snippet}

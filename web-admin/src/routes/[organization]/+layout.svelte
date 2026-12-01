@@ -30,6 +30,7 @@
   import type { Snippet } from "svelte";
   import OrgRail from "../../features/shell/OrgRail.svelte";
   import OrgSidebar from "../../features/shell/OrgSidebar.svelte";
+  import { orgPageTitle } from "../../features/shell/page-title";
 
   let { children }: { children: Snippet } = $props();
 
@@ -62,7 +63,9 @@
 </script>
 
 {#if useShell}
-  <AppShell title={organizationObject?.displayName || organization}>
+  <AppShell
+    title={orgPageTitle($page, organizationObject?.displayName || organization)}
+  >
     {#snippet rail()}
       <OrgRail {organization} {organizationPermissions} {organizationLogoUrl} />
     {/snippet}

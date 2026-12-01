@@ -43,6 +43,7 @@
   import ProjectHeader from "../../../features/projects/header/ProjectHeader.svelte";
   import ProjectRail from "../../../features/shell/ProjectRail.svelte";
   import ProjectSidebar from "../../../features/shell/ProjectSidebar.svelte";
+  import { projectPageTitle } from "../../../features/shell/page-title";
   import ProjectTabs from "@statsparrot/web-admin/features/projects/ProjectTabs.svelte";
   import { baseGetProjectQueryOptions } from "@statsparrot/web-admin/features/projects/project-query-options";
   import { resolveRuntimeConnection } from "@statsparrot/web-admin/features/projects/project-runtime";
@@ -381,7 +382,7 @@
           <!-- The rail replaces the old tab row; the header keeps only the
                page's own controls, since project identity now lives in the
                sidebar. -->
-          <AppShell {rail} {sidebar} title={project}>
+          <AppShell {rail} {sidebar} title={projectPageTitle(page, project)}>
             <ProjectHeader
               chrome="shell"
               {organization}

@@ -1,0 +1,41 @@
+<!--
+  LocalShellFrame: the self-hosted app's shell, mounted inside the runtime.
+
+  The router's root layout owns the runtime provider; this frame sits under it
+  so it can read the project title for the titlebar band and hand the same
+  value to the sidebar's editable title. The band is the outer shell (topbar +
+  rail); the card is the inner shell (project sidebar + page).
+-->
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import BannerCenter from "@statsparrot/web-common/components/banner/BannerCenter.svelte";
+  import RepresentingUserBanner from "@statsparrot/web-common/features/authentication/RepresentingUserBanner.svelte";
+  import { useProjectTitle } from "@statsparrot/web-common/features/project/selectors";
+  import ApplicationHeader from "@statsparrot/web-common/layout/ApplicationHeader.svelte";
+  import AppShell from "@statsparrot/web-common/layout/shell/AppShell.svelte";
+  import { useRuntimeClient } from "@statsparrot/web-common/runtime-client/v2";
+  import LocalRail from "./LocalRail.svelte";
+  import LocalSidebar from "./LocalSidebar.svelte";
+
+  let { mode, children }: { mode: string; children: Snippet } = $props();
+
+  const runtimeClient = useRuntimeClient();
+  const projectTitleQuery = useProjectTitle(runtimeClient);
+  const projectTitle = $derived(
+    $projectTitleQuery?.data ?? "Untitled Statsparrot Project",
+  );
+</script>
+
+<AppShell title={projectTitle}>
+  {#snippet rail()}
+    <LocalRail />
+  {/snippet}
+  {#snippet sidebar()}
+    <LocalSidebar {mode} {projectTitle} />
+  {/snippet}
+
+  <BannerCenter />
+  <RepresentingUserBanner />
+  <ApplicationHeader {mode} chrome="shell" />
+  {@render children()}
+</AppShell>

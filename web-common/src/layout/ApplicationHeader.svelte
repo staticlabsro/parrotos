@@ -118,6 +118,7 @@
 
 <Header
   borderBottom={chrome === "shell" || (!onDeployPage && mode !== "Preview")}
+  surface={chrome === "shell" ? "background" : "base"}
 >
   {#if chrome === "classic" && !onDeployPage}
     <HeaderLogo href={mode === "Preview" ? "/dashboards" : "/"} />

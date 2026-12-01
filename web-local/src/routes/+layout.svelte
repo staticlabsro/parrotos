@@ -9,9 +9,7 @@
   import { initPylonWidget } from "@statsparrot/web-common/features/help/initPylonWidget";
   import RemoteProjectManager from "@statsparrot/web-common/features/project/RemoteProjectManager.svelte";
   import ApplicationHeader from "@statsparrot/web-common/layout/ApplicationHeader.svelte";
-  import AppShell from "@statsparrot/web-common/layout/shell/AppShell.svelte";
-  import LocalRail from "../features/shell/LocalRail.svelte";
-  import LocalSidebar from "../features/shell/LocalSidebar.svelte";
+  import LocalShellFrame from "../features/shell/LocalShellFrame.svelte";
   import BlockingOverlayContainer from "@statsparrot/web-common/layout/BlockingOverlayContainer.svelte";
   import { overlay } from "@statsparrot/web-common/layout/overlay-store";
   import { queryClient } from "@statsparrot/web-common/lib/svelte-query/globalQueryClient";
@@ -113,18 +111,9 @@
             <!-- The app shell owns the frame: rail, project sidebar, content.
                  Preview mode's own tab bar is redundant here — the rail is
                  those destinations now. -->
-            <AppShell>
-              {#snippet rail()}
-                <LocalRail />
-              {/snippet}
-              {#snippet sidebar()}
-                <LocalSidebar {mode} />
-              {/snippet}
-              <BannerCenter />
-              <RepresentingUserBanner />
-              <ApplicationHeader {mode} chrome="shell" />
+            <LocalShellFrame {mode}>
               {@render children()}
-            </AppShell>
+            </LocalShellFrame>
           {:else}
             {#if data.initialized && !onWelcomePage}
               <BannerCenter />

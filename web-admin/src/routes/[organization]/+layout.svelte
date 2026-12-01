@@ -62,7 +62,7 @@
 </script>
 
 {#if useShell}
-  <AppShell>
+  <AppShell title={organizationObject?.displayName || organization}>
     {#snippet rail()}
       <OrgRail {organization} {organizationPermissions} {organizationLogoUrl} />
     {/snippet}

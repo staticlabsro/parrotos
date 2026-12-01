@@ -194,7 +194,10 @@
   <VisualizationsBreadcrumbDropdown {...props} />
 {/snippet}
 
-<Header borderBottom={!onProjectPage}>
+<Header
+  borderBottom={!onProjectPage}
+  surface={chrome === "shell" ? "background" : "base"}
+>
   {#if chrome === "classic"}
     <HeaderLogo href={statsparrotLogoHref} logoUrl={organizationLogoUrl} />
     {#if onPublicURLPage}

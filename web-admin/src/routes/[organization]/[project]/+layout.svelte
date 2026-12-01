@@ -381,7 +381,7 @@
           <!-- The rail replaces the old tab row; the header keeps only the
                page's own controls, since project identity now lives in the
                sidebar. -->
-          <AppShell {rail} {sidebar}>
+          <AppShell {rail} {sidebar} title={project}>
             <ProjectHeader
               chrome="shell"
               {organization}

@@ -18,27 +18,20 @@
   import LocalProjectStatusIndicator from "../../routes/LocalProjectStatusIndicator.svelte";
   import Tag from "@statsparrot/web-common/components/tag/Tag.svelte";
   import { fileArtifacts } from "@statsparrot/web-common/features/entity-management/file-artifacts";
-  import { useProjectTitle } from "@statsparrot/web-common/features/project/selectors";
   import { connectorExplorerStore } from "@statsparrot/web-common/features/connectors/explorer/connector-explorer-store";
   import ConnectorExplorer from "@statsparrot/web-common/features/connectors/explorer/ConnectorExplorer.svelte";
   import FileExplorer from "@statsparrot/web-common/features/file-explorer/FileExplorer.svelte";
   import { featureFlags } from "@statsparrot/web-common/features/feature-flags";
   import { m } from "@statsparrot/web-common/lib/i18n/gen/messages";
-  import SidebarToggle from "@statsparrot/web-common/layout/shell/SidebarToggle.svelte";
   import { getRuntimeServiceListConversationsQueryOptions } from "@statsparrot/web-common/runtime-client";
   import { useRuntimeClient } from "@statsparrot/web-common/runtime-client/v2";
 
-  let { mode }: { mode: string } = $props();
+  let { mode, projectTitle }: { mode: string; projectTitle: string } = $props();
 
   const { chat } = featureFlags;
   const runtimeClient = useRuntimeClient();
 
   // ---- Project identity -----------------------------------------------------
-
-  const projectTitleQuery = useProjectTitle(runtimeClient);
-  const projectTitle = $derived(
-    $projectTitleQuery?.data ?? "Untitled Statsparrot Project",
-  );
 
   const { unsavedFiles } = fileArtifacts;
   const unsavedCount = $derived($unsavedFiles.size);
@@ -96,7 +89,6 @@
       <Tag text={mode} color="gray" />
       <LocalProjectStatusIndicator />
     </div>
-    <SidebarToggle />
   </header>
 
   <div class="add-asset">
@@ -165,7 +157,7 @@
 <style lang="postcss">
   .sidebar {
     @apply flex size-full flex-col overflow-hidden;
-    background: var(--surface-base);
+    background: transparent;
   }
 
   .head {

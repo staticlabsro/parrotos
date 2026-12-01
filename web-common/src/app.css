@@ -81,6 +81,14 @@
 
     --surface-card: var(--white);
 
+    /* App shell (outside/inside surfaces). The chrome is the window frame the
+       rail and the topbar sit on; the inner shell is the card: its sidebar and
+       the page. */
+    --shell-chrome: var(--color-gray-100);
+    --shell-sidebar: #fbfbfc;
+    --shell-stroke: rgb(0 0 0 / 8%);
+    --shell-card-shadow: 0 1px 3px rgb(0 0 0 / 6%);
+
     --fg-primary: var(--color-neutral-950);
     --fg-secondary: var(--color-gray-700);
     --fg-tertiary: var(--color-gray-500);
@@ -303,6 +311,11 @@
     --surface-muted: var(--color-statsparrot-gray-dark-500);
 
     --surface-card: var(--color-statsparrot-gray-dark-300);
+
+    --shell-chrome: #0b0d0e;
+    --shell-sidebar: var(--surface-card);
+    --shell-stroke: rgb(255 255 255 / 9%);
+    --shell-card-shadow: none;
 
     --fg-primary: var(--color-neutral-light-200);
     --fg-secondary: var(--color-gray-light-300);
@@ -529,6 +542,11 @@
     --surface-muted: #22252a;
 
     --surface-card: #1b1e22;
+
+    --shell-chrome: #090a0b;
+    --shell-sidebar: #1b1e22;
+    --shell-stroke: rgb(255 255 255 / 8%);
+    --shell-card-shadow: none;
 
     --fg-primary: #e8eaed;
     --fg-secondary: #c3c8cf;

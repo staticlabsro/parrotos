@@ -17,7 +17,6 @@
   import * as DropdownMenu from "@statsparrot/web-common/components/dropdown-menu";
   import AddAssetButton from "@statsparrot/web-common/features/entity-management/add/AddAssetButton.svelte";
   import { m } from "@statsparrot/web-common/lib/i18n/gen/messages";
-  import SidebarToggle from "@statsparrot/web-common/layout/shell/SidebarToggle.svelte";
 
   let {
     organization,
@@ -127,7 +126,6 @@
         </DropdownMenu.Item>
       </DropdownMenu.Content>
     </DropdownMenu.Root>
-    <SidebarToggle />
   </header>
 
   {#if editing}
@@ -219,7 +217,7 @@
 <style lang="postcss">
   .sidebar {
     @apply flex size-full flex-col overflow-hidden;
-    background: var(--surface-base);
+    background: transparent;
   }
 
   .org-row {

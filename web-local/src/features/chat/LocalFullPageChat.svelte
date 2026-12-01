@@ -15,6 +15,9 @@
   } from "@statsparrot/web-common/features/chat/layouts/fullpage/fullpage-store";
   import { projectChat } from "@statsparrot/web-common/features/project/chat-context";
 
+  // Inside the app shell the conversation list lives in the project sidebar.
+  export let embedded = false;
+
   const runtimeClient = useRuntimeClient();
 
   $: conversationManager = getConversationManager(runtimeClient, {
@@ -45,18 +48,20 @@
 
 <div class="chat-fullpage">
   <!-- Conversation List Sidebar -->
-  <ConversationSidebar
-    {conversationManager}
-    basePath="/ai"
-    collapsed={$conversationSidebarCollapsed}
-    onToggle={toggleConversationSidebar}
-    onConversationClick={() => {
-      chatInputComponent?.focusInput();
-    }}
-    onNewConversationClick={() => {
-      chatInputComponent?.focusInput();
-    }}
-  />
+  {#if !embedded}
+    <ConversationSidebar
+      {conversationManager}
+      basePath="/ai"
+      collapsed={$conversationSidebarCollapsed}
+      onToggle={toggleConversationSidebar}
+      onConversationClick={() => {
+        chatInputComponent?.focusInput();
+      }}
+      onNewConversationClick={() => {
+        chatInputComponent?.focusInput();
+      }}
+    />
+  {/if}
 
   <!-- Main Chat Area -->
   <div class="chat-main">

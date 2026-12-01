@@ -2,7 +2,10 @@
   import { page } from "$app/stores";
   import CanvasBookmarks from "web-admin/src/features/bookmarks/CanvasBookmarks.svelte";
   import ExploreBookmarks from "web-admin/src/features/bookmarks/ExploreBookmarks.svelte";
-  import { extractBranchFromPath } from "web-admin/src/features/branches/branch-utils";
+  import {
+    branchPathPrefix,
+    extractBranchFromPath,
+  } from "web-admin/src/features/branches/branch-utils";
   import ShareDashboardPopover from "web-admin/src/features/dashboards/share/ShareDashboardPopover.svelte";
   import EditActions from "web-admin/src/features/edit-session/EditActions.svelte";
   import EditButton from "web-admin/src/features/edit-session/EditButton.svelte";
@@ -14,13 +17,6 @@
   } from "web-common/src/components/navigation/breadcrumbs/types";
   import { ResourceKind } from "web-common/src/features/entity-management/resource-selectors";
   import { useCanvas } from "web-common/src/features/canvas/selector";
-  import ChatToggle from "web-common/src/features/chat/layouts/sidebar/ChatToggle.svelte";
-  import {
-    dashboardChatActions,
-    dashboardChatOpen,
-    developerChatActions,
-    developerChatOpen,
-  } from "web-common/src/features/chat/layouts/sidebar/sidebar-store";
   import GlobalDimensionSearch from "web-common/src/features/dashboards/dimension-search/GlobalDimensionSearch.svelte";
   import StateManagersProvider from "web-common/src/features/dashboards/state-managers/StateManagersProvider.svelte";
   import { useExplore } from "web-common/src/features/explores/selectors";
@@ -36,6 +32,7 @@
   import { useAlerts } from "../../alerts/selectors";
   import { useDashboards } from "../../dashboards/listing/selectors";
   import AvatarButton from "../../authentication/AvatarButton.svelte";
+  import { Button } from "@statsparrot/web-common/components/button";
   import SignIn from "../../authentication/SignIn.svelte";
   import LastRefreshedDate from "../../dashboards/listing/LastRefreshedDate.svelte";
   import {
@@ -65,15 +62,18 @@
   export let planDisplayName: string | undefined;
   export let organizationLogoUrl: string | undefined;
   export let editContext: boolean = false;
+  // "classic" is the standalone header (public URLs, share links); "shell" is
+  // the same controls inside the app shell, where the project identity and
+  // navigation already live in the rail and sidebar.
+  export let chrome: "classic" | "shell" = "classic";
 
   const user = createAdminServiceGetCurrentUser();
   const runtimeClient = useRuntimeClient();
   const {
     alerts: alertsFlag,
+    chat,
     cloudEditing,
-    developerChat,
     dimensionSearch,
-    dashboardChat,
     stickyDashboardState,
   } = featureFlags;
 
@@ -87,6 +87,7 @@
   $: onMetricsExplorerPage = isMetricsExplorerPage($page);
   $: onCanvasDashboardPage = isCanvasDashboardPage($page);
   $: onPersonalFilePage = isPersonalFilePage($page);
+  $: onAgentPage = !!$page.route.id?.includes("/-/ai");
   $: onPublicURLPage = isPublicURLPage($page);
 
   $: onEditDashboardPreview = isEditDashboardPreviewPage($page);
@@ -194,34 +195,37 @@
 {/snippet}
 
 <Header borderBottom={!onProjectPage}>
-  <HeaderLogo href={statsparrotLogoHref} logoUrl={organizationLogoUrl} />
-  {#if onPublicURLPage}
-    <PageTitle title={publicURLDashboardTitle} />
-  {:else if organization}
-    <Breadcrumbs {pathParts} {currentPath}>
-      <svelte:fragment slot="after-project">
-        {#if editContext && activeBranch}
-          <li class="flex items-center mr-2">
-            <span
-              class="inline-block truncate max-w-[200px] px-2 py-0 rounded-2xl border bg-primary-50 border-primary-200 text-primary-800"
-              title={activeBranch}
-            >
-              {activeBranch}
-            </span>
-          </li>
-        {/if}
-      </svelte:fragment>
-    </Breadcrumbs>
+  {#if chrome === "classic"}
+    <HeaderLogo href={statsparrotLogoHref} logoUrl={organizationLogoUrl} />
+    {#if onPublicURLPage}
+      <PageTitle title={publicURLDashboardTitle} />
+    {:else if organization}
+      <Breadcrumbs {pathParts} {currentPath}>
+        <svelte:fragment slot="after-project">
+          {#if editContext && activeBranch}
+            <li class="flex items-center mr-2">
+              <span
+                class="inline-block truncate max-w-[200px] px-2 py-0 rounded-2xl border bg-primary-50 border-primary-200 text-primary-800"
+                title={activeBranch}
+              >
+                {activeBranch}
+              </span>
+            </li>
+          {/if}
+        </svelte:fragment>
+      </Breadcrumbs>
+    {/if}
+  {:else if activeBranch}
+    <span
+      class="inline-block truncate max-w-[220px] px-2 py-0 rounded-2xl border bg-primary-50 border-primary-200 text-primary-800"
+      title={activeBranch}
+    >
+      {activeBranch}
+    </span>
   {/if}
 
   <div class="flex gap-x-2 items-center ml-auto">
     {#if editContext}
-      {#if $developerChat && !onEditDashboardPreview}
-        <ChatToggle open={developerChatOpen} actions={developerChatActions} />
-      {/if}
-      {#if $dashboardChat && onEditDashboardPreview}
-        <ChatToggle open={dashboardChatOpen} actions={dashboardChatActions} />
-      {/if}
       <EditActions {organization} {project} {primaryBranch} />
     {:else}
       {#if $viewAsUserStore}
@@ -261,12 +265,6 @@
             {#if $dimensionSearch && ready}
               <GlobalDimensionSearch />
             {/if}
-            {#if $dashboardChat && !onPublicURLPage && !editContext}
-              <ChatToggle
-                open={dashboardChatOpen}
-                actions={dashboardChatActions}
-              />
-            {/if}
             {#if hasUserAccess}
               <ExploreBookmarks
                 {organization}
@@ -290,9 +288,6 @@
       {#if $cloudEditing && projectPermissions.manageDev}
         <EditButton {organization} {project} {activeBranch} {primaryBranch} />
       {/if}
-      {#if $dashboardChat && !onPublicURLPage && !editContext}
-        <ChatToggle open={dashboardChatOpen} actions={dashboardChatActions} />
-      {/if}
       {#if hasUserAccess}
         <CanvasBookmarks {organization} {project} canvasName={dashboard} />
         <ShareDashboardPopover
@@ -305,6 +300,17 @@
 
     {#if onPersonalFilePage}
       <SharePersonalFile {organization} {project} {name} />
+    {/if}
+
+    {#if $chat && !onPublicURLPage && !editContext && !onAgentPage}
+      <Button
+        compact
+        type="secondary"
+        href={`/${organization}/${project}${branchPathPrefix(activeBranch)}/-/ai`}
+      >
+        <Sparkles size={14} />
+        Ask agent
+      </Button>
     {/if}
 
     {#if $user.isSuccess}

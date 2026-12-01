@@ -14,6 +14,8 @@
   import EditSessionLoading from "@statsparrot/web-admin/features/edit-session/EditSessionLoading.svelte";
   import EditSessionTimeoutBanner from "@statsparrot/web-admin/features/edit-session/EditSessionTimeoutBanner.svelte";
   import ProjectHeader from "../../../../../features/projects/header/ProjectHeader.svelte";
+  import ProjectRail from "../../../../../features/shell/ProjectRail.svelte";
+  import ProjectSidebar from "../../../../../features/shell/ProjectSidebar.svelte";
   import { baseGetProjectQueryOptions } from "@statsparrot/web-admin/features/projects/project-query-options";
   import SlimProjectHeader from "@statsparrot/web-admin/features/projects/SlimProjectHeader.svelte";
   import { getThemedLogoUrl } from "@statsparrot/web-admin/features/themes/organization-logo";
@@ -22,6 +24,7 @@
   import { themeControl } from "@statsparrot/web-common/features/themes/theme-control";
   import { editorRoutePrefix } from "@statsparrot/web-common/layout/navigation/editor-routing";
   import RuntimeProvider from "@statsparrot/web-common/runtime-client/v2/RuntimeProvider.svelte";
+  import AppShell from "@statsparrot/web-common/layout/shell/AppShell.svelte";
   import { useQueryClient } from "@tanstack/svelte-query";
   import { onDestroy } from "svelte";
   import { setCloudReadonlyNotice } from "@statsparrot/web-common/features/entity-management/actions/protected-files.ts";
@@ -38,6 +41,7 @@
 
   // Extract branch from the current URL (before reroute strips it).
   $: branch = extractBranchFromPath($page.url.pathname);
+  $: branchPrefix = branchPathPrefix(branch);
 
   // Keep the workspace route prefix in sync for cloud editing.
   $: editorRoutePrefix.set(
@@ -143,6 +147,20 @@
   });
 </script>
 
+{#snippet rail()}
+  <ProjectRail
+    {organization}
+    {project}
+    {branchPrefix}
+    projectPermissions={projectPermissions ?? {}}
+    {organizationLogoUrl}
+  />
+{/snippet}
+
+{#snippet sidebar()}
+  <ProjectSidebar {organization} {project} {branchPrefix} editing />
+{/snippet}
+
 <div class="edit-session">
   {#if isLoading}
     <EditSessionLoading status={deploymentStatus} href={`/${organization}`} />
@@ -180,33 +198,39 @@
   {:else if isReady && deployment?.id && instanceId && runtimeHost && jwt}
     {#key `${runtimeHost}::${instanceId}::${hasPrimaryDeployment}`}
       <RuntimeProvider host={runtimeHost} {instanceId} {jwt}>
-        {#if !inProjectWelcomePage}
-          <ProjectHeader
-            {organization}
-            {project}
-            {projectPermissions}
-            manageOrgAdmins={organizationPermissions?.manageOrgAdmins}
-            manageOrgMembers={organizationPermissions?.manageOrgMembers}
-            readProjects={organizationPermissions?.readProjects}
-            {primaryBranch}
-            {planDisplayName}
-            {organizationLogoUrl}
-            editContext={true}
-          />
-          <EditSessionTimeoutBanner
-            usedOn={deployment.usedOn}
-            {devTtlSeconds}
-          />
-        {/if}
+        <!-- The watcher wraps the whole shell, not just the editor: the
+             sidebar's file tree has to refresh when the agent or the editor
+             creates, renames or deletes a file. -->
         <FileAndResourceWatcher
           lifecycle="none"
           {onBeforeReconnect}
           errorBody="Lost connection to the editing environment. Try ending the session and starting a new one."
         >
-          {#if !inProjectWelcomePage}
-            <WelcomeRedirector />
-          {/if}
-          <slot />
+          <AppShell {rail} {sidebar}>
+            {#if !inProjectWelcomePage}
+              <ProjectHeader
+                chrome="shell"
+                {organization}
+                {project}
+                {projectPermissions}
+                manageOrgAdmins={organizationPermissions?.manageOrgAdmins}
+                manageOrgMembers={organizationPermissions?.manageOrgMembers}
+                readProjects={organizationPermissions?.readProjects}
+                {primaryBranch}
+                {planDisplayName}
+                {organizationLogoUrl}
+                editContext={true}
+              />
+              <EditSessionTimeoutBanner
+                usedOn={deployment.usedOn}
+                {devTtlSeconds}
+              />
+            {/if}
+            {#if !inProjectWelcomePage}
+              <WelcomeRedirector />
+            {/if}
+            <slot />
+          </AppShell>
         </FileAndResourceWatcher>
       </RuntimeProvider>
     {/key}

@@ -1,7 +1,4 @@
 <script lang="ts">
-  import ConnectClientProvider from "@statsparrot/web-admin/features/ai/mcp/ConnectClientProvider.svelte";
-  import DashboardChat from "@statsparrot/web-common/features/chat/DashboardChat.svelte";
-  import { ResourceKind } from "@statsparrot/web-common/features/entity-management/resource-selectors.ts";
   import { RecentlyUsedDashboards } from "../../../../../features/dashboards/listing/dashboard-favourites.ts";
   import { page } from "$app/stores";
 
@@ -17,7 +14,4 @@
   <div class="flex-1 overflow-hidden">
     <slot />
   </div>
-  <ConnectClientProvider>
-    <DashboardChat kind={ResourceKind.Canvas} />
-  </ConnectClientProvider>
 </div>

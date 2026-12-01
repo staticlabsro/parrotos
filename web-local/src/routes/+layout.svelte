@@ -9,6 +9,9 @@
   import { initPylonWidget } from "@statsparrot/web-common/features/help/initPylonWidget";
   import RemoteProjectManager from "@statsparrot/web-common/features/project/RemoteProjectManager.svelte";
   import ApplicationHeader from "@statsparrot/web-common/layout/ApplicationHeader.svelte";
+  import AppShell from "@statsparrot/web-common/layout/shell/AppShell.svelte";
+  import LocalRail from "../features/shell/LocalRail.svelte";
+  import LocalSidebar from "../features/shell/LocalSidebar.svelte";
   import BlockingOverlayContainer from "@statsparrot/web-common/layout/BlockingOverlayContainer.svelte";
   import { overlay } from "@statsparrot/web-common/layout/overlay-store";
   import { queryClient } from "@statsparrot/web-common/lib/svelte-query/globalQueryClient";
@@ -22,7 +25,7 @@
   import RuntimeProvider from "@statsparrot/web-common/runtime-client/v2/RuntimeProvider.svelte";
   import type { Query } from "@tanstack/query-core";
   import { QueryClientProvider } from "@tanstack/svelte-query";
-  import { onMount } from "svelte";
+  import { onMount, type Snippet } from "svelte";
   import * as Tooltip from "@statsparrot/web-common/components/tooltip-v2";
   import type { LayoutData } from "./$types";
   import PreviewModeNav from "../features/preview/PreviewModeNav.svelte";
@@ -33,7 +36,7 @@
   } from "./route-constants";
   import "@statsparrot/web-common/app.css";
 
-  export let data: LayoutData;
+  let { data, children }: { data: LayoutData; children: Snippet } = $props();
 
   const { deploy } = featureFlags;
 
@@ -46,7 +49,7 @@
   // 2. URL-derived: preview routes (/dashboards, /ai, /status) → true,
   //    developer routes (/, /files) → false
   // 3. Preserved: shared routes (/explore, /canvas, /deploy) keep previous value
-  $: {
+  $effect(() => {
     if (data.previewMode) {
       previewModeStore.set(true);
     } else if (isPreviewRoute($page.url.pathname)) {
@@ -54,7 +57,7 @@
     } else if (isDeveloperRoute($page.url.pathname)) {
       previewModeStore.set(false);
     }
-  }
+  });
 
   let removeJavascriptListeners: () => void;
   onMount(async () => {
@@ -85,16 +88,14 @@
   const host = LOCAL_HOST;
   const instanceId = LOCAL_INSTANCE_ID;
 
-  $: ({ route } = $page);
-  $: onDeployPage = isDeployPage($page);
-  $: isPreviewMode = $previewModeStore;
-
-  $: mode = isPreviewMode ? "Preview" : "Developer";
-
-  $: shouldShowPreviewNav =
-    isPreviewMode && showPreviewNav($page.url.pathname) && !onDeployPage;
-
-  $: onWelcomePage = route.id?.startsWith("/(misc)/welcome");
+  const route = $derived($page.route);
+  const onDeployPage = $derived(isDeployPage($page));
+  const isPreviewMode = $derived($previewModeStore);
+  const mode = $derived(isPreviewMode ? "Preview" : "Developer");
+  const shouldShowPreviewNav = $derived(
+    isPreviewMode && showPreviewNav($page.url.pathname) && !onDeployPage,
+  );
+  const onWelcomePage = $derived(route.id?.startsWith("/(misc)/welcome"));
 </script>
 
 <Tooltip.Provider>
@@ -104,19 +105,38 @@
         <div
           class="body h-screen w-screen overflow-hidden absolute flex flex-col"
         >
-          {#if data.initialized && !onWelcomePage}
-            <BannerCenter />
-            <RepresentingUserBanner />
-            <ApplicationHeader {mode} />
-            {#if shouldShowPreviewNav}
-              <PreviewModeNav />
-            {/if}
-            {#if $deploy}
-              <RemoteProjectManager />
-            {/if}
+          {#if $deploy}
+            <RemoteProjectManager />
           {/if}
 
-          <slot />
+          {#if data.initialized && !onWelcomePage && !onDeployPage}
+            <!-- The app shell owns the frame: rail, project sidebar, content.
+                 Preview mode's own tab bar is redundant here — the rail is
+                 those destinations now. -->
+            <AppShell>
+              {#snippet rail()}
+                <LocalRail />
+              {/snippet}
+              {#snippet sidebar()}
+                <LocalSidebar {mode} />
+              {/snippet}
+              <BannerCenter />
+              <RepresentingUserBanner />
+              <ApplicationHeader {mode} chrome="shell" />
+              {@render children()}
+            </AppShell>
+          {:else}
+            {#if data.initialized && !onWelcomePage}
+              <BannerCenter />
+              <RepresentingUserBanner />
+              <ApplicationHeader {mode} />
+              {#if shouldShowPreviewNav}
+                <PreviewModeNav />
+              {/if}
+            {/if}
+
+            {@render children()}
+          {/if}
         </div>
       </FileAndResourceWatcher>
     </RuntimeProvider>

@@ -41,6 +41,13 @@
   } from "@statsparrot/web-common/features/entity-management/actions/protected-files.ts";
 
   export let hasUnsaved: boolean;
+  // The shell sidebar already labels the tree with the project name, so its
+  // embedded instance opts out of the tree's own header row.
+  export let showHeader = true;
+  // See NavFile.hrefBase. Embedded shells pass the edit route so a file click
+  // opens the editor from anywhere in the project.
+  export let hrefBase: string | undefined = undefined;
+  export let readOnly = false;
 
   const runtimeClient = useRuntimeClient();
 
@@ -220,7 +227,7 @@
 />
 
 <!-- Project header with a collapse-all control -->
-<div class="project-header">
+<div class="project-header" class:is-hidden={!showHeader}>
   <h3 class="truncate" title={projectTitle}>{projectTitle}</h3>
   {#if directoryPaths.length}
     <button
@@ -244,6 +251,8 @@
   {#if fileTree}
     <NavDirectory
       directory={fileTree}
+      {hrefBase}
+      {readOnly}
       {onRename}
       {onDuplicate}
       {onDelete}
@@ -281,6 +290,10 @@
 <QuickView />
 
 <style lang="postcss">
+  .project-header.is-hidden {
+    display: none;
+  }
+
   .project-header {
     @apply sticky top-0 z-10 bg-surface-base;
     @apply flex items-center justify-between gap-x-1;

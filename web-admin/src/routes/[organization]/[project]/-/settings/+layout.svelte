@@ -4,7 +4,7 @@
   import { page } from "$app/stores";
   import { extractBranchFromPath } from "@statsparrot/web-admin/features/branches/branch-utils";
   import ContentContainer from "@statsparrot/web-common/components/layout/ContentContainer.svelte";
-  import LeftNav from "@statsparrot/web-admin/components/nav/LeftNav.svelte";
+  import SectionTabs from "@statsparrot/web-common/components/nav/SectionTabs.svelte";
   import Callout from "@statsparrot/web-common/components/callout/Callout.svelte";
   import { m } from "@statsparrot/web-common/lib/i18n/gen/messages";
   import { escapeHtml } from "@statsparrot/web-common/lib/i18n";
@@ -44,12 +44,11 @@
 </script>
 
 <ContentContainer title={m.settings_project_page_title()} maxWidth={1100}>
-  <div class="container flex-col md:flex-row">
-    <LeftNav
+  <div class="flex flex-col gap-y-6 w-full min-w-0 pt-4">
+    <SectionTabs
       {basePage}
       baseRoute="/[organization]/[project]/-/settings"
       {navItems}
-      minWidth="180px"
     />
     <div class="flex flex-col gap-y-6 w-full min-w-0">
       {#if activeBranch}
@@ -65,9 +64,3 @@
     </div>
   </div>
 </ContentContainer>
-
-<style lang="postcss">
-  .container {
-    @apply flex pt-6 gap-6 max-w-full overflow-hidden;
-  }
-</style>

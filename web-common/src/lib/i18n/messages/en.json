@@ -2449,5 +2449,9 @@
   "parquet_preview_unknown_error": "Unknown error",
   "parquet_preview_no_project_dir": "Could not resolve the project directory for this file.",
   "parquet_preview_page_title": "Parrot Developer | {fileName}",
-  "parquet_preview_requires_duckdb": "Previewing Parquet files requires a DuckDB connector."
+  "parquet_preview_requires_duckdb": "Previewing Parquet files requires a DuckDB connector.",
+  "shell_agent": "Agent",
+  "shell_chats": "Chats",
+  "shell_projects": "Projects",
+  "shell_files": "Files"
 }

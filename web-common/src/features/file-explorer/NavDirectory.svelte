@@ -13,6 +13,8 @@
   export let onDuplicate: (filePath: string, isDir: boolean) => void;
   export let onDelete: (filePath: string, isDir: boolean) => void;
   export let onMouseDown: (e: MouseEvent, dragData: NavDragData) => void;
+  export let hrefBase: string | undefined = undefined;
+  export let readOnly = false;
 
   // Directories are expanded by default; only explicitly collapsed ones are false.
   $: expanded = $directoryState[directory.path] ?? true;
@@ -32,7 +34,13 @@
   oncontextmenu={() => navEntryDragDropStore.resetDrag()}
 >
   {#if directory.path !== "/"}
-    <NavDirectoryEntry dir={directory} {onRename} {onDelete} {onMouseDown} />
+    <NavDirectoryEntry
+      dir={directory}
+      {onRename}
+      {onDelete}
+      {onMouseDown}
+      {readOnly}
+    />
   {/if}
 
   {#if expanded}
@@ -45,6 +53,8 @@
           {onDuplicate}
           {onDelete}
           {onMouseDown}
+          {hrefBase}
+          {readOnly}
         />
       {/each}
     {/if}
@@ -52,7 +62,15 @@
     {#each directory.files as file (file)}
       {@const filePath =
         directory.path === "/" ? `/${file}` : `${directory.path}/${file}`}
-      <NavFile {filePath} {onRename} {onDuplicate} {onDelete} {onMouseDown} />
+      <NavFile
+        {filePath}
+        {onRename}
+        {onDuplicate}
+        {onDelete}
+        {onMouseDown}
+        {hrefBase}
+        {readOnly}
+      />
     {/each}
   {/if}
 </ul>

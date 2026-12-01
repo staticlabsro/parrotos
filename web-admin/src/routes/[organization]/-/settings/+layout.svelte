@@ -3,7 +3,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { page } from "$app/stores";
-  import LeftNav from "@statsparrot/web-admin/components/nav/LeftNav.svelte";
+  import SectionTabs from "@statsparrot/web-common/components/nav/SectionTabs.svelte";
   import ContentContainer from "@statsparrot/web-common/components/layout/ContentContainer.svelte";
   import type { PageData } from "./$types";
   import { PaidPlanTypes } from "@statsparrot/web-admin/features/billing/plans/utils.ts";
@@ -41,21 +41,10 @@
 </script>
 
 <ContentContainer title={m.settings_org_page_title()} maxWidth={1100}>
-  <div class="container flex-col md:flex-row">
-    <LeftNav
-      {basePage}
-      baseRoute="/[organization]/-/settings"
-      {navItems}
-      minWidth="180px"
-    />
+  <div class="flex flex-col gap-y-6 w-full pt-4">
+    <SectionTabs {basePage} baseRoute="/[organization]/-/settings" {navItems} />
     <div class="flex flex-col gap-y-6 w-full">
       {@render children()}
     </div>
   </div>
 </ContentContainer>
-
-<style lang="postcss">
-  .container {
-    @apply flex pt-6 gap-6 max-w-full overflow-hidden;
-  }
-</style>

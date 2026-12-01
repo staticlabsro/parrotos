@@ -38,6 +38,10 @@
   const runtimeClient = useRuntimeClient();
 
   export let mode: string;
+  // "classic" is the standalone top bar; "shell" keeps only the page actions,
+  // because the app logo, the project title and the mode live in the rail and
+  // sidebar once the shell is on.
+  export let chrome: "classic" | "shell" = "classic";
 
   $: ({
     params: { name: dashboardName, file },
@@ -112,8 +116,10 @@
   }
 </script>
 
-<Header borderBottom={!onDeployPage && mode !== "Preview"}>
-  {#if !onDeployPage}
+<Header
+  borderBottom={chrome === "shell" || (!onDeployPage && mode !== "Preview")}
+>
+  {#if chrome === "classic" && !onDeployPage}
     <HeaderLogo href={mode === "Preview" ? "/dashboards" : "/"} />
 
     <Tag text={mode} color="gray"></Tag>

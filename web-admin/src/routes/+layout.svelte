@@ -13,9 +13,7 @@
     isOnboardingPage,
     isPublicReportPage,
     withinOrganization,
-    withinProject,
   } from "@statsparrot/web-admin/features/navigation/nav-utils";
-  import OrganizationTabs from "@statsparrot/web-admin/features/organizations/OrganizationTabs.svelte";
   import { initCloudMetrics } from "@statsparrot/web-admin/features/telemetry/initCloudMetrics";
   import BannerCenter from "@statsparrot/web-common/components/banner/BannerCenter.svelte";
   import NotificationCenter from "@statsparrot/web-common/components/notifications/NotificationCenter.svelte";
@@ -53,7 +51,6 @@
 
   $: ({
     params: { organization: organizationName },
-    url: { pathname },
   } = $page);
 
   $: organization = organizationName;
@@ -117,8 +114,6 @@
     // billing manager needs organization
     !organization || onOnboardingPage;
 
-  $: withinOnlyOrg = withinOrganization($page) && !withinProject($page);
-
   function pageContentSizeHandler(node: HTMLElement) {
     const resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {
@@ -163,20 +158,15 @@
       {#if !hideBillingManager}
         <BillingBannerManager {organization} {organizationPermissions} />
       {/if}
-      {#if !isEmbed && !hideTopBar && !withinProject($page)}
+      {#if !isEmbed && !hideTopBar && !withinOrganization($page)}
+        <!-- Pages outside an organization (sign-in, auth callbacks, request
+             access) keep the standalone header; organization and project
+             pages get the shell instead. -->
         <OrgHeader
           readProjects={organizationPermissions?.readProjects}
           {planDisplayName}
           {organizationLogoUrl}
         />
-
-        {#if withinOnlyOrg}
-          <OrganizationTabs
-            {organization}
-            {organizationPermissions}
-            {pathname}
-          />
-        {/if}
       {/if}
       <ErrorBoundary>
         <slot />

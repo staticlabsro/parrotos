@@ -21,6 +21,10 @@
 
   const { adminServer } = featureFlags;
 
+  // Inside the app shell the conversation list lives in the project sidebar,
+  // so the chat renders as the content pane alone.
+  export let embedded = false;
+
   const runtimeClient = useRuntimeClient();
   $: instanceId = runtimeClient.instanceId;
   $: organization = $page.params.organization;
@@ -59,6 +63,7 @@
 
 <div class="chat-fullpage">
   <!-- Conversation List Sidebar -->
+  {#if !embedded}
   <ConversationSidebar
     {conversationManager}
     basePath={`/${organization}/${project}/-/ai`}
@@ -78,6 +83,7 @@
       <slot name="sidebar-collapsed-footer" />
     </svelte:fragment>
   </ConversationSidebar>
+  {/if}
 
   <!-- Main Chat Area -->
   <div class="chat-main">

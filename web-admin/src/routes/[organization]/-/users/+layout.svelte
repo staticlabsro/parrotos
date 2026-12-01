@@ -1,7 +1,7 @@
 <script lang="ts">
   import { m } from "@statsparrot/web-common/lib/i18n/gen/messages";
   import { page } from "$app/stores";
-  import LeftNav from "@statsparrot/web-admin/components/nav/LeftNav.svelte";
+  import SectionTabs from "@statsparrot/web-common/components/nav/SectionTabs.svelte";
   import ContentContainer from "@statsparrot/web-common/components/layout/ContentContainer.svelte";
   import { getUserCounts } from "@statsparrot/web-admin/features/organizations/user-management/selectors.ts";
 
@@ -39,14 +39,8 @@
 </script>
 
 <ContentContainer title={m.users_page_title()} maxWidth={1100}>
-  <div class="container flex-col md:flex-row">
-    <LeftNav {basePage} baseRoute="/[organization]/-/users" {navItems} />
+  <div class="flex flex-col gap-y-6 pt-4">
+    <SectionTabs {basePage} baseRoute="/[organization]/-/users" {navItems} />
     <slot />
   </div>
 </ContentContainer>
-
-<style lang="postcss">
-  .container {
-    @apply flex pt-6 gap-6 max-w-full overflow-hidden;
-  }
-</style>

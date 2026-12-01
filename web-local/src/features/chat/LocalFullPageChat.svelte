@@ -90,6 +90,11 @@
 
 <style lang="postcss">
   .chat-fullpage {
+    /* One column for the transcript and the composer; charts may grow past it
+       up to --chat-artifact. */
+    --chat-column: 48rem;
+    --chat-artifact: 66rem;
+
     display: flex;
     height: 100%;
     width: 100%;
@@ -130,7 +135,7 @@
 
   .chat-input-wrapper {
     width: 100%;
-    max-width: 48rem;
+    max-width: var(--chat-column);
     display: flex;
     flex-direction: column;
     gap: 0.5rem;

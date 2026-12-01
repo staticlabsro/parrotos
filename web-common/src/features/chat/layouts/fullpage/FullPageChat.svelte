@@ -64,25 +64,25 @@
 <div class="chat-fullpage">
   <!-- Conversation List Sidebar -->
   {#if !embedded}
-  <ConversationSidebar
-    {conversationManager}
-    basePath={`/${organization}/${project}/-/ai`}
-    collapsed={$conversationSidebarCollapsed}
-    onToggle={toggleConversationSidebar}
-    onConversationClick={() => {
-      chatInputComponent?.focusInput();
-    }}
-    onNewConversationClick={() => {
-      chatInputComponent?.focusInput();
-    }}
-  >
-    <svelte:fragment slot="footer">
-      <slot name="sidebar-footer" />
-    </svelte:fragment>
-    <svelte:fragment slot="collapsed-footer">
-      <slot name="sidebar-collapsed-footer" />
-    </svelte:fragment>
-  </ConversationSidebar>
+    <ConversationSidebar
+      {conversationManager}
+      basePath={`/${organization}/${project}/-/ai`}
+      collapsed={$conversationSidebarCollapsed}
+      onToggle={toggleConversationSidebar}
+      onConversationClick={() => {
+        chatInputComponent?.focusInput();
+      }}
+      onNewConversationClick={() => {
+        chatInputComponent?.focusInput();
+      }}
+    >
+      <svelte:fragment slot="footer">
+        <slot name="sidebar-footer" />
+      </svelte:fragment>
+      <svelte:fragment slot="collapsed-footer">
+        <slot name="sidebar-collapsed-footer" />
+      </svelte:fragment>
+    </ConversationSidebar>
   {/if}
 
   <!-- Main Chat Area -->
@@ -124,6 +124,11 @@
 
 <style lang="postcss">
   .chat-fullpage {
+    /* The transcript and the composer share one column; charts inside the
+       transcript are allowed to grow past it up to --chat-artifact. */
+    --chat-column: 48rem;
+    --chat-artifact: 66rem;
+
     @apply flex h-full w-full;
     background: var(--surface);
   }
@@ -158,7 +163,8 @@
   }
 
   .chat-input-wrapper {
-    @apply w-full max-w-3xl flex flex-col gap-2;
+    @apply w-full flex flex-col gap-2;
+    max-width: var(--chat-column);
   }
 
   @media (max-width: 768px) {

@@ -16,6 +16,7 @@
   import ProjectHeader from "../../../../../features/projects/header/ProjectHeader.svelte";
   import ProjectRail from "../../../../../features/shell/ProjectRail.svelte";
   import ProjectSidebar from "../../../../../features/shell/ProjectSidebar.svelte";
+  import ProjectTopbarActions from "../../../../../features/shell/ProjectTopbarActions.svelte";
   import { baseGetProjectQueryOptions } from "@statsparrot/web-admin/features/projects/project-query-options";
   import SlimProjectHeader from "@statsparrot/web-admin/features/projects/SlimProjectHeader.svelte";
   import { getThemedLogoUrl } from "@statsparrot/web-admin/features/themes/organization-logo";
@@ -161,6 +162,18 @@
   <ProjectSidebar {organization} {project} {branchPrefix} editing />
 {/snippet}
 
+{#snippet topbarActions()}
+  <ProjectTopbarActions
+    {organization}
+    {project}
+    {projectPermissions}
+    {primaryBranch}
+    manageOrgAdmins={organizationPermissions?.manageOrgAdmins}
+    manageOrgMembers={organizationPermissions?.manageOrgMembers}
+    editContext
+  />
+{/snippet}
+
 <div class="edit-session">
   {#if isLoading}
     <EditSessionLoading status={deploymentStatus} href={`/${organization}`} />
@@ -206,7 +219,7 @@
           {onBeforeReconnect}
           errorBody="Lost connection to the editing environment. Try ending the session and starting a new one."
         >
-          <AppShell {rail} {sidebar}>
+          <AppShell {rail} {sidebar} titlebarEnd={topbarActions}>
             {#if !inProjectWelcomePage}
               <ProjectHeader
                 chrome="shell"

@@ -149,6 +149,7 @@
         label="Add Asset"
         class="w-full"
         type="secondary"
+        rounded
         selected={active}
       >
         <PlusCircleIcon size="14px" />

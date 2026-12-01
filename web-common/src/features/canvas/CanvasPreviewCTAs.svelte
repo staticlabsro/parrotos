@@ -2,11 +2,6 @@
   import { useCanvas } from "@statsparrot/web-common/features/canvas/selector";
   import { useRuntimeClient } from "../../runtime-client/v2";
   import { featureFlags } from "../feature-flags";
-  import ChatToggle from "@statsparrot/web-common/features/chat/layouts/sidebar/ChatToggle.svelte";
-  import {
-    dashboardChatActions,
-    dashboardChatOpen,
-  } from "@statsparrot/web-common/features/chat/layouts/sidebar/sidebar-store";
   import ViewAsButton from "../dashboards/granular-access-policies/ViewAsButton.svelte";
   import {
     useDashboardPolicyCheck,
@@ -34,18 +29,15 @@
     $statsparrotYamlPolicyCheck.data ||
     referencedMetricsViewsHavePolicy;
 
-  const { dashboardChat, readOnly } = featureFlags;
+  const { readOnly } = featureFlags;
 
-  $: hasAnyContent = hasSecurityPolicy || $dashboardChat || !$readOnly;
+  $: hasAnyContent = hasSecurityPolicy || !$readOnly;
 </script>
 
 {#if hasAnyContent}
   <div class="flex gap-2 flex-shrink-0 ml-auto">
     {#if hasSecurityPolicy}
       <ViewAsButton />
-    {/if}
-    {#if $dashboardChat}
-      <ChatToggle open={dashboardChatOpen} actions={dashboardChatActions} />
     {/if}
     {#if !$readOnly}
       <CanvasEditButton {canvasName} />

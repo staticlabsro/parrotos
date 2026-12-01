@@ -2,11 +2,6 @@
   import GlobalDimensionSearch from "@statsparrot/web-common/features/dashboards/dimension-search/GlobalDimensionSearch.svelte";
   import { useExplore } from "@statsparrot/web-common/features/explores/selectors";
   import { useRuntimeClient } from "../../runtime-client/v2";
-  import ChatToggle from "../chat/layouts/sidebar/ChatToggle.svelte";
-  import {
-    dashboardChatActions,
-    dashboardChatOpen,
-  } from "../chat/layouts/sidebar/sidebar-store";
   import ViewAsButton from "../dashboards/granular-access-policies/ViewAsButton.svelte";
   import {
     useDashboardPolicyCheck,
@@ -36,7 +31,7 @@
   );
   $: statsparrotYamlPolicyCheck = useParrotYamlPolicyCheck(runtimeClient);
 
-  const { readOnly, dashboardChat } = featureFlags;
+  const { readOnly } = featureFlags;
 </script>
 
 <div class="flex gap-2 flex-shrink-0 ml-auto">
@@ -44,9 +39,6 @@
     <ViewAsButton />
   {/if}
   <StateManagersProvider {metricsViewName} {exploreName} let:ready>
-    {#if $dashboardChat}
-      <ChatToggle open={dashboardChatOpen} actions={dashboardChatActions} />
-    {/if}
     {#if ready}
       <GlobalDimensionSearch />
     {/if}

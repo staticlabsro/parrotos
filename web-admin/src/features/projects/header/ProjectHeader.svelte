@@ -2,14 +2,8 @@
   import { page } from "$app/stores";
   import CanvasBookmarks from "web-admin/src/features/bookmarks/CanvasBookmarks.svelte";
   import ExploreBookmarks from "web-admin/src/features/bookmarks/ExploreBookmarks.svelte";
-  import {
-    branchPathPrefix,
-    extractBranchFromPath,
-  } from "web-admin/src/features/branches/branch-utils";
+  import { extractBranchFromPath } from "web-admin/src/features/branches/branch-utils";
   import ShareDashboardPopover from "web-admin/src/features/dashboards/share/ShareDashboardPopover.svelte";
-  import EditActions from "web-admin/src/features/edit-session/EditActions.svelte";
-  import EditButton from "web-admin/src/features/edit-session/EditButton.svelte";
-  import ShareProjectPopover from "web-admin/src/features/projects/user-management/ShareProjectPopover.svelte";
   import Breadcrumbs from "web-common/src/components/navigation/breadcrumbs/Breadcrumbs.svelte";
   import type {
     BreadcrumbItemDropdownProps,
@@ -25,15 +19,12 @@
   import HeaderLogo from "web-common/src/layout/header/HeaderLogo.svelte";
   import { useRuntimeClient } from "web-common/src/runtime-client/v2";
   import type { V1ProjectPermissions } from "../../../client";
-  import { createAdminServiceGetCurrentUser } from "../../../client";
-  import ViewAsUserChip from "../../view-as-user/ViewAsUserChip.svelte";
-  import { viewAsUserStore } from "../../view-as-user/viewAsUserStore";
   import CreateAlert from "../../alerts/CreateAlert.svelte";
+  import { createAdminServiceGetCurrentUser } from "../../../client";
+  import AvatarButton from "../../authentication/AvatarButton.svelte";
+  import SignIn from "../../authentication/SignIn.svelte";
   import { useAlerts } from "../../alerts/selectors";
   import { useDashboards } from "../../dashboards/listing/selectors";
-  import AvatarButton from "../../authentication/AvatarButton.svelte";
-  import { Button } from "@statsparrot/web-common/components/button";
-  import SignIn from "../../authentication/SignIn.svelte";
   import LastRefreshedDate from "../../dashboards/listing/LastRefreshedDate.svelte";
   import {
     useBreadcrumbOrgPaths,
@@ -47,6 +38,7 @@
     isProjectPage,
     isPublicURLPage,
   } from "../../navigation/nav-utils";
+
   import PageTitle from "../../public-urls/PageTitle.svelte";
   import { useReports } from "../../scheduled-reports/selectors";
   import SharePersonalFile from "web-admin/src/features/personal-files/SharePersonalFile.svelte";
@@ -71,8 +63,6 @@
   const runtimeClient = useRuntimeClient();
   const {
     alerts: alertsFlag,
-    chat,
-    cloudEditing,
     dimensionSearch,
     stickyDashboardState,
   } = featureFlags;
@@ -174,6 +164,11 @@
   $: isDashboardValid = !!exploreSpec;
   $: hasUserAccess = $user.isSuccess && $user.data.user && !onPublicURLPage;
 
+  // Inside the shell the project-level actions moved to the band, so this row
+  // has nothing left on the pages that are not a dashboard.
+  $: hasPageControls =
+    onMetricsExplorerPage || onCanvasDashboardPage || onPersonalFilePage;
+
   $: canvasQuery = useCanvas(runtimeClient, dashboard, {
     enabled:
       !!runtimeClient.instanceId &&
@@ -194,134 +189,86 @@
   <VisualizationsBreadcrumbDropdown {...props} />
 {/snippet}
 
-<Header
-  borderBottom={!onProjectPage}
-  surface={chrome === "shell" ? "background" : "base"}
->
-  {#if chrome === "classic"}
-    <HeaderLogo href={statsparrotLogoHref} logoUrl={organizationLogoUrl} />
-    {#if onPublicURLPage}
-      <PageTitle title={publicURLDashboardTitle} />
-    {:else if organization}
-      <Breadcrumbs {pathParts} {currentPath}>
-        <svelte:fragment slot="after-project">
-          {#if editContext && activeBranch}
-            <li class="flex items-center mr-2">
-              <span
-                class="inline-block truncate max-w-[200px] px-2 py-0 rounded-2xl border bg-primary-50 border-primary-200 text-primary-800"
-                title={activeBranch}
-              >
-                {activeBranch}
-              </span>
-            </li>
-          {/if}
-        </svelte:fragment>
-      </Breadcrumbs>
-    {/if}
-  {:else if activeBranch}
-    <span
-      class="inline-block truncate max-w-[220px] px-2 py-0 rounded-2xl border bg-primary-50 border-primary-200 text-primary-800"
-      title={activeBranch}
-    >
-      {activeBranch}
-    </span>
-  {/if}
-
-  <div class="flex gap-x-2 items-center ml-auto">
-    {#if editContext}
-      <EditActions {organization} {project} {primaryBranch} />
-    {:else}
-      {#if $viewAsUserStore}
-        <ViewAsUserChip />
-      {/if}
-      {#if $cloudEditing && onProjectPage && projectPermissions.manageDev}
-        <EditButton {organization} {project} {activeBranch} {primaryBranch} />
-      {/if}
-      {#if onProjectPage && projectPermissions.manageProjectMembers && !onPersonalFilePage}
-        <ShareProjectPopover
-          {organization}
-          {project}
-          manageProjectAdmins={projectPermissions.manageProjectAdmins}
-          {manageOrgAdmins}
-          {manageOrgMembers}
-        />
-      {/if}
-    {/if}
-
-    {#if onMetricsExplorerPage && isDashboardValid}
-      {#if exploreSpec}
-        {#key dashboard}
-          <StateManagersProvider
-            metricsViewName={exploreSpec.metricsView}
-            exploreName={dashboard}
-            let:ready
-          >
-            <LastRefreshedDate {dashboard} />
-            {#if $cloudEditing && (onMetricsExplorerPage || onCanvasDashboardPage) && projectPermissions.manageDev}
-              <EditButton
-                {organization}
-                {project}
-                {activeBranch}
-                {primaryBranch}
-              />
+{#if chrome === "classic" || hasPageControls}
+  <Header
+    borderBottom={!onProjectPage}
+    surface={chrome === "shell" ? "background" : "base"}
+  >
+    {#if chrome === "classic"}
+      <HeaderLogo href={statsparrotLogoHref} logoUrl={organizationLogoUrl} />
+      {#if onPublicURLPage}
+        <PageTitle title={publicURLDashboardTitle} />
+      {:else if organization}
+        <Breadcrumbs {pathParts} {currentPath}>
+          <svelte:fragment slot="after-project">
+            {#if editContext && activeBranch}
+              <li class="flex items-center mr-2">
+                <span
+                  class="inline-block truncate max-w-[200px] px-2 py-0 rounded-2xl border bg-primary-50 border-primary-200 text-primary-800"
+                  title={activeBranch}
+                >
+                  {activeBranch}
+                </span>
+              </li>
             {/if}
-            {#if $dimensionSearch && ready}
-              <GlobalDimensionSearch />
-            {/if}
-            {#if hasUserAccess}
-              <ExploreBookmarks
-                {organization}
-                {project}
-                metricsViewName={exploreSpec.metricsView}
-                exploreName={dashboard}
-              />
-              {#if $alertsFlag}
-                <CreateAlert />
-              {/if}
-              <ShareDashboardPopover
-                createMagicAuthTokens={projectPermissions.createMagicAuthTokens}
-              />
-            {/if}
-          </StateManagersProvider>
-        {/key}
+          </svelte:fragment>
+        </Breadcrumbs>
       {/if}
-    {/if}
-
-    {#if onCanvasDashboardPage}
-      {#if $cloudEditing && projectPermissions.manageDev}
-        <EditButton {organization} {project} {activeBranch} {primaryBranch} />
-      {/if}
-      {#if hasUserAccess}
-        <CanvasBookmarks {organization} {project} canvasName={dashboard} />
-        <ShareDashboardPopover
-          createMagicAuthTokens={projectPermissions.createMagicAuthTokens}
-          canvasName={dashboard}
-          instanceId={runtimeClient.instanceId}
-        />
-      {/if}
-    {/if}
-
-    {#if onPersonalFilePage}
-      <SharePersonalFile {organization} {project} {name} />
-    {/if}
-
-    {#if $chat && !onPublicURLPage && !editContext && !onAgentPage}
-      <Button
-        compact
-        type="secondary"
-        href={`/${organization}/${project}${branchPathPrefix(activeBranch)}/-/ai`}
+    {:else if activeBranch}
+      <span
+        class="inline-block truncate max-w-[220px] px-2 py-0 rounded-2xl border bg-primary-50 border-primary-200 text-primary-800"
+        title={activeBranch}
       >
-        <Sparkles size={14} />
-        Ask agent
-      </Button>
+        {activeBranch}
+      </span>
     {/if}
 
-    {#if $user.isSuccess}
-      {#if $user.data?.user}
-        <AvatarButton {projectPermissions} />
-      {:else}
-        <SignIn />
+    <div class="flex gap-x-2 items-center ml-auto">
+      {#if onMetricsExplorerPage && isDashboardValid}
+        {#if exploreSpec}
+          {#key dashboard}
+            <StateManagersProvider
+              metricsViewName={exploreSpec.metricsView}
+              exploreName={dashboard}
+              let:ready
+            >
+              <LastRefreshedDate {dashboard} />
+              {#if $dimensionSearch && ready}
+                <GlobalDimensionSearch />
+              {/if}
+              {#if hasUserAccess}
+                <ExploreBookmarks
+                  {organization}
+                  {project}
+                  metricsViewName={exploreSpec.metricsView}
+                  exploreName={dashboard}
+                />
+                {#if $alertsFlag}
+                  <CreateAlert />
+                {/if}
+                <ShareDashboardPopover
+                  createMagicAuthTokens={projectPermissions.createMagicAuthTokens}
+                />
+              {/if}
+            </StateManagersProvider>
+          {/key}
+        {/if}
       {/if}
-    {/if}
-  </div>
-</Header>
+
+      {#if onCanvasDashboardPage}
+        {#if hasUserAccess}
+          <CanvasBookmarks {organization} {project} canvasName={dashboard} />
+          <ShareDashboardPopover
+            createMagicAuthTokens={projectPermissions.createMagicAuthTokens}
+            canvasName={dashboard}
+            instanceId={runtimeClient.instanceId}
+          />
+        {/if}
+      {/if}
+
+      {#if onPersonalFilePage}
+        <SharePersonalFile {organization} {project} {name} />
+      {/if}
+    </div>
+  </Header>
+{/if}

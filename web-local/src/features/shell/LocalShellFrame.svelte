@@ -12,10 +12,10 @@
   import RepresentingUserBanner from "@statsparrot/web-common/features/authentication/RepresentingUserBanner.svelte";
   import { useProjectTitle } from "@statsparrot/web-common/features/project/selectors";
   import { page } from "$app/stores";
-  import ApplicationHeader from "@statsparrot/web-common/layout/ApplicationHeader.svelte";
   import AppShell from "@statsparrot/web-common/layout/shell/AppShell.svelte";
   import { useRuntimeClient } from "@statsparrot/web-common/runtime-client/v2";
   import LocalRail from "./LocalRail.svelte";
+  import LocalTopbarActions from "./LocalTopbarActions.svelte";
   import LocalSidebar from "./LocalSidebar.svelte";
 
   let { mode, children }: { mode: string; children: Snippet } = $props();
@@ -45,16 +45,18 @@
   });
 </script>
 
-<AppShell title={pageTitle}>
+<AppShell titlebarEnd={topbarActions} title={pageTitle}>
   {#snippet rail()}
     <LocalRail />
   {/snippet}
   {#snippet sidebar()}
     <LocalSidebar {mode} {projectTitle} />
   {/snippet}
+  {#snippet topbarActions()}
+    <LocalTopbarActions />
+  {/snippet}
 
   <BannerCenter />
   <RepresentingUserBanner />
-  <ApplicationHeader {mode} chrome="shell" />
   {@render children()}
 </AppShell>

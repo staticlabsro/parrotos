@@ -3,9 +3,12 @@
 Agent-augmented business intelligence: connect a data source, describe your metrics as files, and
 get dashboards, an OLAP engine and an agent that explains what moved.
 
-![The Statsparrot dashboard on the retail orders demo: twelve weeks of daily revenue and orders,
-a revenue trend with the prior period, a four-channel split, a weekly combo chart and a channel
-leaderboard](docs/images/dashboard.png)
+![The Statsparrot window: an icon rail for the app's destinations on the left, a sidebar with the
+project's files, its data explorer and its chats, and the retail orders dashboard — three daily
+measures and a channel breakdown — in the content area](docs/images/app-window.png)
+
+A project lives in one window: the rail switches sections, the sidebar switches projects and opens
+their files, and the agent works beside them on the same files.
 
 ## Use it locally
 

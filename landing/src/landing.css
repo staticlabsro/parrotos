@@ -1631,3 +1631,63 @@ h4 {
     padding: 8px 8px 8px 12px;
   }
 }
+
+/* ---------------------------------------------------------- mobile frames
+   On a phone the frame is the width of the column: no fixed 540px window, no
+   slice hidden on one side, and no right-aligned card. Every shot is flush and
+   full width, and the tall phone screenshot keeps a bounded card. */
+@media (max-width: 720px) {
+  .stage {
+    height: auto;
+    padding: 14px 14px 18px;
+  }
+
+  .stage-window {
+    position: relative;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: auto;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1800 / 1050;
+    border-radius: 10px;
+  }
+
+  .shot,
+  .panel {
+    height: auto;
+    padding: 14px 14px 0;
+  }
+
+  .shot .app-img,
+  .panel-img {
+    position: static;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    object-fit: initial;
+    object-position: initial;
+  }
+
+  /* the phone capture is portrait; without a bound its card swallows the page */
+  .shot-chat {
+    height: 420px;
+  }
+
+  .shot-chat picture {
+    height: 100%;
+  }
+
+  .shot-chat .app-img {
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  .agents .agent:nth-child(3) .shot .app-img,
+  .agents .agent:nth-child(5) .shot .app-img {
+    width: 100%;
+    margin-left: 0;
+  }
+}

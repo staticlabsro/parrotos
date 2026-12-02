@@ -281,7 +281,7 @@ h4 {
 .stage {
   position: relative;
   margin-top: 48px;
-  padding: 30px 0 46px;
+  height: 560px;
   border-radius: 4px;
   overflow: hidden;
   background:
@@ -291,18 +291,16 @@ h4 {
 }
 
 .stage-window {
-  position: relative;
-  margin: 0 18% 0 2%;
-  aspect-ratio: 1800 / 1050;
-  border-radius: 10px;
+  position: absolute;
+  left: 2%;
+  right: 18%;
+  top: 30px;
+  height: 600px;
+  border-radius: 10px 10px 0 0;
   overflow: hidden;
   background: #101214;
   box-shadow: 0 30px 60px -30px rgba(20, 12, 8, 0.55);
 }
-
-/* The window keeps the capture's own ratio and sits in the band in full: the
-   band grows with it, so neither the sides nor the bottom are cropped. */
-
 
 .chrome {
   display: flex;
@@ -1037,12 +1035,13 @@ h4 {
   }
 
   .stage {
-    padding-top: 22px;
+    height: 420px;
   }
 
   .stage-window {
-    margin-left: 6%;
-    margin-right: 6%;
+    left: 6%;
+    right: 6%;
+    top: 22px;
   }
 
   .logos {
@@ -1201,6 +1200,14 @@ h4 {
    agent rows: flush left, anchored to the bottom
    last section: centred, anchored to the bottom
    the assistant card stays slim. */
+.stage-window {
+  left: 9%;
+  right: 9%;
+  top: auto;
+  bottom: -120px;
+  height: 680px;
+}
+
 .shot {
   padding: 22px 0 0 22px;
   height: 400px;
@@ -1233,6 +1240,14 @@ h4 {
 
 /* ------------------------------------------------- final alignment pass
    hero keeps a gap above the window; the assistant card is centred. */
+.stage-window {
+  top: 98px;
+  bottom: -130px;
+  left: 9%;
+  right: 9%;
+  height: auto;
+}
+
 /* --------------------------------------------------- hero install command */
 .hero-actions {
   display: flex;

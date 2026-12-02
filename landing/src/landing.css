@@ -1195,6 +1195,16 @@ h4 {
   object-position: initial;
 }
 
+/* --------------------------------------------------- right-aligned cards
+   Every other agent card slides its screenshot to the card's right edge and
+   lets a slice run past the left one, so the column does not read as four
+   identical left-aligned rectangles. The bottom crop stays the same. */
+.agents .agent:nth-child(3) .shot .app-img,
+.agents .agent:nth-child(5) .shot .app-img {
+  width: 106%;
+  margin-left: -6%;
+}
+
 /* ------------------------------------------- alignment (hero / rows / last)
    hero: centred and anchored to the bottom edge
    agent rows: flush left, anchored to the bottom

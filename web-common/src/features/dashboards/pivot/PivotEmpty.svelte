@@ -3,6 +3,7 @@
   import { EntityStatus } from "../../entity-management/types";
   import { m } from "@statsparrot/web-common/lib/i18n/gen/messages";
   import EmptyMeasureIcon from "./EmptyMeasureIcon.svelte";
+  import EmptyNoDataIcon from "./EmptyNoDataIcon.svelte";
   import EmptyTableIcon from "./EmptyTableIcon.svelte";
 
   export let isFetching = false;
@@ -48,7 +49,7 @@
       </div>
     {/if}
   {:else if assembled}
-    <EmptyTableIcon />
+    <EmptyNoDataIcon />
     <div class="text-fg-secondary text-base">
       {m.dashboard_pivot_no_data()}
     </div>

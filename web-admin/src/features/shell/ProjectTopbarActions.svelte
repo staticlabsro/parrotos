@@ -2,11 +2,11 @@
   ProjectTopbarActions: the project-level controls, in the window's band.
 
   These are the buttons that belong to the project rather than to the page on
-  screen: view-as, edit, share, ask the agent, and the account menu. They used
-  to sit in a header inside the content area; putting them in the band keeps
-  one row of chrome instead of two, and leaves the content header for the
-  controls that actually depend on the page (time range, bookmarks, share this
-  dashboard).
+  screen: view-as, edit, share, ask the agent, and the account menu. The edit
+  workspace puts them in the window band, keeping one row of chrome instead of
+  two; the published project viewer puts the same group at the end of its
+  classic header. The content header keeps the controls that depend on the
+  page (time range, bookmarks, share this dashboard).
 -->
 <script lang="ts">
   import { page } from "$app/stores";

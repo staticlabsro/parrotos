@@ -21,8 +21,7 @@
   import type { V1ProjectPermissions } from "../../../client";
   import CreateAlert from "../../alerts/CreateAlert.svelte";
   import { createAdminServiceGetCurrentUser } from "../../../client";
-  import AvatarButton from "../../authentication/AvatarButton.svelte";
-  import SignIn from "../../authentication/SignIn.svelte";
+  import ProjectTopbarActions from "../../shell/ProjectTopbarActions.svelte";
   import { useAlerts } from "../../alerts/selectors";
   import { useDashboards } from "../../dashboards/listing/selectors";
   import LastRefreshedDate from "../../dashboards/listing/LastRefreshedDate.svelte";
@@ -54,9 +53,9 @@
   export let planDisplayName: string | undefined;
   export let organizationLogoUrl: string | undefined;
   export let editContext: boolean = false;
-  // "classic" is the standalone header (public URLs, share links); "shell" is
-  // the same controls inside the app shell, where the project identity and
-  // navigation already live in the rail and sidebar.
+  // "classic" is the standalone header with logo and breadcrumbs, used by the
+  // project viewer (public URLs and launched projects). "shell" is the same
+  // controls inside the app shell, used by the edit workspace.
   export let chrome: "classic" | "shell" = "classic";
 
   const user = createAdminServiceGetCurrentUser();
@@ -268,6 +267,17 @@
 
       {#if onPersonalFilePage}
         <SharePersonalFile {organization} {project} {name} />
+      {/if}
+
+      {#if chrome === "classic" && !onPublicURLPage}
+        <ProjectTopbarActions
+          {organization}
+          {project}
+          {projectPermissions}
+          {primaryBranch}
+          {manageOrgAdmins}
+          {manageOrgMembers}
+        />
       {/if}
     </div>
   </Header>

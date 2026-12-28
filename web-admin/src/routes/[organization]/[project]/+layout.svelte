@@ -7,7 +7,8 @@
     2. Branch: production vs. feature branch (extracted from URL's @branch segment)
     3. Deployment lifecycle: running, pending, errored, stopped, hibernating
     4. Runtime connection: host, instanceId, JWT passed to RuntimeProvider
-    5. Navigation chrome: full header + tabs when running, slim header otherwise
+    5. Navigation chrome: classic header with breadcrumbs + tabs when running,
+       slim header otherwise
 -->
 <script lang="ts">
   import { beforeNavigate, goto } from "$app/navigation";
@@ -41,10 +42,6 @@
   import BranchDeploymentStopped from "@statsparrot/web-admin/features/branches/BranchDeploymentStopped.svelte";
   import ProjectBuilding from "@statsparrot/web-admin/features/projects/ProjectBuilding.svelte";
   import ProjectHeader from "../../../features/projects/header/ProjectHeader.svelte";
-  import ProjectRail from "../../../features/shell/ProjectRail.svelte";
-  import ProjectSidebar from "../../../features/shell/ProjectSidebar.svelte";
-  import ProjectTopbarActions from "../../../features/shell/ProjectTopbarActions.svelte";
-  import { projectPageTitle } from "../../../features/shell/page-title";
   import ProjectTabs from "@statsparrot/web-admin/features/projects/ProjectTabs.svelte";
   import { baseGetProjectQueryOptions } from "@statsparrot/web-admin/features/projects/project-query-options";
   import { resolveRuntimeConnection } from "@statsparrot/web-admin/features/projects/project-runtime";
@@ -61,7 +58,6 @@
     metricsService,
   } from "@statsparrot/web-common/metrics/initMetrics";
   import RuntimeProvider from "@statsparrot/web-common/runtime-client/v2/RuntimeProvider.svelte";
-  import AppShell from "@statsparrot/web-common/layout/shell/AppShell.svelte";
   import type { HTTPError } from "@statsparrot/web-common/lib/errors";
   import { queryClient } from "@statsparrot/web-common/lib/svelte-query/globalQueryClient.ts";
   import { getRuntimeServiceListResourcesQueryKey } from "@statsparrot/web-common/runtime-client";
@@ -204,6 +200,11 @@
     deploymentStatus === V1DeploymentStatus.DEPLOYMENT_STATUS_RUNNING ||
       deploymentStatus === V1DeploymentStatus.DEPLOYMENT_STATUS_UPDATING,
   );
+  let showProjectTabs = $derived(
+    onProjectPage &&
+      (!onPublicURLPage ||
+        deploymentStatus === V1DeploymentStatus.DEPLOYMENT_STATUS_RUNNING),
+  );
 
   let mockUser = $derived(
     mockedUserId && mockedUserDeploymentCredentials
@@ -299,31 +300,6 @@
   onDestroy(() => pageViewThrottler.cancel());
 </script>
 
-{#snippet rail()}
-  <ProjectRail
-    {organization}
-    {project}
-    {branchPrefix}
-    projectPermissions={runtime.projectPermissions ?? {}}
-    {organizationLogoUrl}
-  />
-{/snippet}
-
-{#snippet sidebar()}
-  <ProjectSidebar {organization} {project} {branchPrefix} />
-{/snippet}
-
-{#snippet topbarActions()}
-  <ProjectTopbarActions
-    {organization}
-    {project}
-    projectPermissions={runtime.projectPermissions ?? {}}
-    primaryBranch={projectData?.project?.primaryBranch}
-    manageOrgAdmins={organizationPermissions?.manageOrgAdmins}
-    manageOrgMembers={organizationPermissions?.manageOrgMembers}
-  />
-{/snippet}
-
 {#if error}
   <SlimProjectHeader
     {organization}
@@ -365,65 +341,32 @@
         jwt={runtime.jwt}
         authContext={runtime.authContext}
       >
-        {#if onPublicURLPage}
-          <!-- Public URLs, share links and tokenised reports are a viewer:
-               no project switching, no file tree, no agent history. -->
-          <ProjectHeader
-            chrome="classic"
-            {organization}
-            {project}
+        <!-- The project viewer is the classic header with breadcrumbs plus the
+             tab row. The app shell's rail and sidebar belong to the
+             organization's project list and the edit workspace, not to a
+             published project. -->
+        <ProjectHeader
+          chrome="classic"
+          {organization}
+          {project}
+          projectPermissions={runtime.projectPermissions}
+          manageOrgAdmins={organizationPermissions?.manageOrgAdmins}
+          manageOrgMembers={organizationPermissions?.manageOrgMembers}
+          readProjects={organizationPermissions?.readProjects}
+          primaryBranch={projectData?.project?.primaryBranch}
+          {planDisplayName}
+          {organizationLogoUrl}
+        />
+        {#if showProjectTabs}
+          <ProjectTabs
             projectPermissions={runtime.projectPermissions}
-            manageOrgAdmins={organizationPermissions?.manageOrgAdmins}
-            manageOrgMembers={organizationPermissions?.manageOrgMembers}
-            readProjects={organizationPermissions?.readProjects}
-            primaryBranch={projectData?.project?.primaryBranch}
-            {planDisplayName}
-            {organizationLogoUrl}
+            {organization}
+            pathname={page.url.pathname}
+            {project}
+            {branchPrefix}
           />
-          {#if onProjectPage && deploymentStatus === V1DeploymentStatus.DEPLOYMENT_STATUS_RUNNING}
-            <ProjectTabs
-              projectPermissions={runtime.projectPermissions}
-              {organization}
-              pathname={page.url.pathname}
-              {project}
-              {branchPrefix}
-            />
-          {/if}
-          {@render children()}
-        {:else}
-          <!-- The rail is the project's destination list; the project tabs
-               stay below the header for a launched project, so the old menu
-               is still there. -->
-          <AppShell
-            {rail}
-            {sidebar}
-            titlebarEnd={topbarActions}
-            title={projectPageTitle(page, project)}
-          >
-            <ProjectHeader
-              chrome="shell"
-              {organization}
-              {project}
-              projectPermissions={runtime.projectPermissions}
-              manageOrgAdmins={organizationPermissions?.manageOrgAdmins}
-              manageOrgMembers={organizationPermissions?.manageOrgMembers}
-              readProjects={organizationPermissions?.readProjects}
-              primaryBranch={projectData?.project?.primaryBranch}
-              {planDisplayName}
-              {organizationLogoUrl}
-            />
-            {#if onProjectPage}
-              <ProjectTabs
-                projectPermissions={runtime.projectPermissions}
-                {organization}
-                pathname={page.url.pathname}
-                {project}
-                {branchPrefix}
-              />
-            {/if}
-            {@render children()}
-          </AppShell>
         {/if}
+        {@render children()}
       </RuntimeProvider>
     {/key}
   {:else}

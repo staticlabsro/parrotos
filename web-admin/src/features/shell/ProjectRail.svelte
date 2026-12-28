@@ -4,9 +4,10 @@
   These are the seven places you can be inside a project, in the order you
   reach for them: the project home, its dashboards, the agent, then the
   notification-ish surfaces (reports, alerts) and the administrative ones
-  (status, settings). It replaces the old horizontal tab row: because the rail
-  is pinned to the window edge, the current section stays visible while the
-  sidebar switches projects or files underneath it.
+  (status, settings). This is the edit workspace's rail: because it is pinned
+  to the window edge, the current section stays visible while the sidebar
+  switches files underneath it. The published project viewer uses the classic
+  header with breadcrumbs and the horizontal tab row instead.
 -->
 <script lang="ts">
   import { page } from "$app/stores";

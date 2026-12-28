@@ -391,9 +391,9 @@
           {/if}
           {@render children()}
         {:else}
-          <!-- The rail replaces the old tab row; the header keeps only the
-               page's own controls, since project identity now lives in the
-               sidebar. -->
+          <!-- The rail is the project's destination list; the project tabs
+               stay below the header for a launched project, so the old menu
+               is still there. -->
           <AppShell
             {rail}
             {sidebar}
@@ -412,6 +412,15 @@
               {planDisplayName}
               {organizationLogoUrl}
             />
+            {#if onProjectPage}
+              <ProjectTabs
+                projectPermissions={runtime.projectPermissions}
+                {organization}
+                pathname={page.url.pathname}
+                {project}
+                {branchPrefix}
+              />
+            {/if}
             {@render children()}
           </AppShell>
         {/if}

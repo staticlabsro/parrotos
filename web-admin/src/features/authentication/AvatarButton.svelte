@@ -2,7 +2,7 @@
 
 <script lang="ts">
   import { page } from "$app/stores";
-  import { User } from "lucide-svelte";
+  import { CircleUserRound } from "lucide-svelte";
   import { redirectToLogout } from "@statsparrot/web-admin/client/redirect-utils";
   import * as DropdownMenu from "@statsparrot/web-common/components/dropdown-menu";
   import {
@@ -37,10 +37,11 @@
 </script>
 
 <DropdownMenu.Root bind:open={primaryMenuOpen}>
-  <DropdownMenu.Trigger class="flex-none" aria-label="Account menu">
-    <span class="flex h-7 w-7 items-center justify-center">
-      <User size={18} />
-    </span>
+  <DropdownMenu.Trigger
+    class="flex h-7 w-7 flex-none items-center justify-center rounded-sm p-0 hover:bg-surface-hover"
+    aria-label="Account menu"
+  >
+    <CircleUserRound size={18} />
   </DropdownMenu.Trigger>
   <DropdownMenu.Content align="end">
     {#if params.organization && params.project && projectPermissions}

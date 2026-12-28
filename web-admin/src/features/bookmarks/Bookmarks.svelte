@@ -175,7 +175,7 @@
         {...props}
         compact
         square
-        type="secondary"
+        type="ghost"
         label={m.bookmark_other_dropdown_label()}
         active={open}
       >

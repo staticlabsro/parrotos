@@ -16,6 +16,7 @@
   import * as Tooltip from "@statsparrot/web-common/components/tooltip-v2";
   import { clearExploreSessionStore } from "@statsparrot/web-common/features/dashboards/state-managers/loaders/explore-web-view-store.ts";
   import { ResourceKind } from "@statsparrot/web-common/features/entity-management/resource-selectors.ts";
+  import { Home as HomeIcon } from "lucide-svelte";
 
   export let organization: string;
   export let project: string;
@@ -55,11 +56,11 @@
           {...props}
           compact
           square
-          type="secondary"
+          type="ghost"
           label={m.bookmark_home_dropdown_label()}
           active={open || isHomeBookmarkActive}
         >
-          <HomeBookmark size="16px" className="flex-none" />
+          <HomeIcon size={16} />
         </Button>
       {/snippet}
     </DropdownMenuTrigger>
@@ -112,21 +113,16 @@
       {#snippet child({ props })}
         <Button
           {...props}
-          type="secondary"
+          type="ghost"
           compact
+          square
           preload={false}
           href={fullHomeBookmarkUrl}
           onClick={goToDashboardHome}
-          class="border border-primary-300"
           label={m.bookmark_go_to_home_label()}
           active={isHomeBookmarkActive}
         >
-          <HomeBookmark
-            size="16px"
-            className={isHomeBookmarkActive
-              ? "text-primary-600"
-              : "text-primary-800"}
-          />
+          <HomeIcon size={16} />
         </Button>
       {/snippet}
     </Tooltip.Trigger>

@@ -8,6 +8,7 @@
   import { addLeadingSlash } from "@statsparrot/web-common/features/entity-management/entity-mappers.ts";
   import { eventBus } from "@statsparrot/web-common/lib/event-bus/event-bus.ts";
   import { m } from "@statsparrot/web-common/lib/i18n/gen/messages";
+  import { Share2 } from "lucide-svelte";
 
   let {
     organization,
@@ -76,11 +77,16 @@
         <Tooltip.Trigger>
           <Button
             {...props}
-            type="secondary"
+            type="ghost"
+            compact
+            square
             selected={open}
             loading={isPending}
+            label={m.personal_files_share_button()}
           >
-            {m.personal_files_share_button()}
+            {#if !isPending}
+              <Share2 size={16} />
+            {/if}
           </Button>
         </Tooltip.Trigger>
         <Tooltip.Content>{m.personal_files_share_tooltip()}</Tooltip.Content>

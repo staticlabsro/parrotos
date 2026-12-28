@@ -48,8 +48,9 @@
           <Button
             {...props}
             compact
+            square
             disabled={$isCustomTimeRange}
-            type="secondary"
+            type="ghost"
             label={m.alert_create_alert()}
           >
             <BellPlusIcon class="inline-flex" size="16px" />

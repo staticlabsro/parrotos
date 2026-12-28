@@ -10,7 +10,7 @@
 -->
 <script lang="ts">
   import { page } from "$app/stores";
-  import { Sparkles } from "lucide-svelte";
+  import { Bot } from "lucide-svelte";
   import { Button } from "@statsparrot/web-common/components/button";
   import type { V1ProjectPermissions } from "../../client";
   import { createAdminServiceGetCurrentUser } from "../../client";
@@ -101,12 +101,13 @@
     {#if $chat && !onPublicURLPage && !onAgentPage}
       <Button
         compact
-        type="secondary"
-        rounded
+        square
+        type="ghost"
         href={`/${organization}/${project}${branchPrefix}/-/ai`}
+        label="Ask agent"
+        title="Ask agent"
       >
-        <Sparkles size={14} />
-        Ask agent
+        <Bot size={16} />
       </Button>
     {/if}
   {/if}

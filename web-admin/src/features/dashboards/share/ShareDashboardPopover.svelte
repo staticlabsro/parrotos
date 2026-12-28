@@ -25,6 +25,7 @@
   import ScheduledReportDialog from "@statsparrot/web-common/features/scheduled-reports/ScheduledReportDialog.svelte";
   import { m } from "@statsparrot/web-common/lib/i18n/gen/messages";
   import { readable } from "svelte/store";
+  import { Share2 } from "lucide-svelte";
 
   export let createMagicAuthTokens: boolean;
   // Provide canvas identifiers to enable the "PDF" tab (canvas dashboards only).
@@ -73,9 +74,16 @@
   <PopoverTrigger>
     {#snippet child({ props })}
       <Tooltip distance={8} suppress={isOpen}>
-        <Button {...props} type="secondary" selected={isOpen}
-          >{m.avatar_share()}</Button
+        <Button
+          {...props}
+          type="ghost"
+          compact
+          square
+          selected={isOpen}
+          label={m.avatar_share_dashboard()}
         >
+          <Share2 size={16} />
+        </Button>
         <TooltipContent slot="tooltip-content"
           >{m.avatar_share_dashboard()}</TooltipContent
         >

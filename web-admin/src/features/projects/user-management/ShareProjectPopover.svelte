@@ -13,6 +13,7 @@
   import TooltipContent from "@statsparrot/web-common/components/tooltip/TooltipContent.svelte";
   import { copyWithAdditionalArguments } from "@statsparrot/web-common/lib/url-utils.ts";
   import { onMount } from "svelte";
+  import { UserPlus } from "lucide-svelte";
 
   export let organization: string;
   export let project: string;
@@ -38,9 +39,16 @@
   <PopoverTrigger>
     {#snippet child({ props })}
       <Tooltip distance={8} suppress={open}>
-        <Button {...props} type="secondary" selected={open}
-          >{m.project_share()}</Button
+        <Button
+          {...props}
+          type="ghost"
+          compact
+          square
+          selected={open}
+          label={m.project_share()}
         >
+          <UserPlus size={16} />
+        </Button>
         <TooltipContent slot="tooltip-content"
           >{m.project_share_tooltip()}</TooltipContent
         >

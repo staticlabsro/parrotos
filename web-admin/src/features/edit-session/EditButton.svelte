@@ -8,6 +8,7 @@
   import { Button } from "@statsparrot/web-common/components/button";
   import { useDevDeployments } from "./use-edit-session";
   import EditBranchDialog from "./EditBranchDialog.svelte";
+  import { Pencil } from "lucide-svelte";
 
   export let organization: string;
   export let project: string;
@@ -51,22 +52,28 @@
 
 {#if directEditHref}
   <Button
-    type="secondary"
-    rounded
+    type="ghost"
+    compact
+    square
     href={directEditHref}
     disabled={isLoading}
     onClick={handleDirectEdit}
+    label="Edit"
+    title="Edit"
   >
-    Edit
+    <Pencil size={16} />
   </Button>
 {:else}
   <Button
-    type="secondary"
-    rounded
+    type="ghost"
+    compact
+    square
     disabled={isLoading}
     onClick={() => (dialogOpen = true)}
+    label="Edit"
+    title="Edit"
   >
-    Edit
+    <Pencil size={16} />
   </Button>
   <EditBranchDialog
     bind:open={dialogOpen}

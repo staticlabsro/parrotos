@@ -10,7 +10,7 @@
   } from "@statsparrot/web-common/runtime-client/local-service";
   import Spinner from "@statsparrot/web-common/features/entity-management/Spinner.svelte";
   import ThemeToggle from "@statsparrot/web-common/features/themes/ThemeToggle.svelte";
-  import { User } from "lucide-svelte";
+  import { CircleUserRound } from "lucide-svelte";
 
   $: user = createLocalServiceGetCurrentUser({
     query: {
@@ -55,13 +55,11 @@
 {:else}
   <DropdownMenu.Root>
     <DropdownMenu.Trigger
-      class="flex-none w-7"
+      class="flex h-7 w-7 flex-none items-center justify-center rounded-sm p-0 hover:bg-surface-hover"
       aria-label="Account menu"
     >
       {#if loggedIn}
-        <span class="flex h-7 w-7 items-center justify-center">
-          <User size={18} />
-        </span>
+        <CircleUserRound size={18} />
       {:else}
         <NoUser />
       {/if}

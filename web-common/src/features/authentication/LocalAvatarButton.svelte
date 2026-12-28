@@ -1,6 +1,5 @@
 <script lang="ts">
   import { page } from "$app/stores";
-  import Avatar from "@statsparrot/web-common/components/avatar/Avatar.svelte";
   import * as DropdownMenu from "@statsparrot/web-common/components/dropdown-menu";
   import NoUser from "@statsparrot/web-common/components/icons/NoUser.svelte";
   import { EntityStatus } from "@statsparrot/web-common/features/entity-management/types";
@@ -11,6 +10,7 @@
   } from "@statsparrot/web-common/runtime-client/local-service";
   import Spinner from "@statsparrot/web-common/features/entity-management/Spinner.svelte";
   import ThemeToggle from "@statsparrot/web-common/features/themes/ThemeToggle.svelte";
+  import { User } from "lucide-svelte";
 
   $: user = createLocalServiceGetCurrentUser({
     query: {
@@ -46,7 +46,6 @@
     window.Pylon("show");
   }
 
-  let photoUrlErrored = false;
 </script>
 
 {#if ($user.isLoading || $metadata.isLoading) && !$user.error && !$metadata.error}
@@ -57,14 +56,12 @@
   <DropdownMenu.Root>
     <DropdownMenu.Trigger
       class="flex-none w-7"
-      aria-label="Avatar logged {loggedIn ? 'in' : 'out'}"
+      aria-label="Account menu"
     >
-      {#if loggedIn && !photoUrlErrored && $user.data && $metadata.data}
-        <Avatar
-          src={$user.data?.user?.photoUrl}
-          alt={$user.data?.user?.displayName || $user.data?.user?.email}
-          avatarSize="h-7 w-7"
-        />
+      {#if loggedIn}
+        <span class="flex h-7 w-7 items-center justify-center">
+          <User size={18} />
+        </span>
       {:else}
         <NoUser />
       {/if}

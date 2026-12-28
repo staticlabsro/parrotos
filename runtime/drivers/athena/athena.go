@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -19,6 +20,7 @@ import (
 	"github.com/staticlabs/statsparrot/runtime/pkg/activity"
 	"github.com/staticlabs/statsparrot/runtime/pkg/awsutil"
 	"github.com/staticlabs/statsparrot/runtime/pkg/graceful"
+	"github.com/staticlabs/statsparrot/runtime/pkg/observability"
 	"github.com/staticlabs/statsparrot/runtime/storage"
 	"go.opentelemetry.io/otel"
 	"go.uber.org/zap"
@@ -292,7 +294,67 @@ func (c *Connection) getClient(ctx context.Context) (*athena.Client, error) {
 	return c.client, nil
 }
 
+const (
+	athenaQueryMaxRetries = 3
+	athenaQueryRetryDelay = 2 * time.Second
+)
+
+// athenaQueryFailedError is an Athena query that reached the FAILED state. The
+// retry wrapper only treats this class of failure as retryable, so a transient
+// AWS API error does not spawn a second copy of a still-running query.
+type athenaQueryFailedError struct {
+	message string
+}
+
+func (e *athenaQueryFailedError) Error() string {
+	return fmt.Sprintf("Athena query execution failed: %s", e.message)
+}
+
+func isAthenaS3Throttling(err error) bool {
+	var queryErr *athenaQueryFailedError
+	if !errors.As(err, &queryErr) {
+		return false
+	}
+	message := strings.ToLower(queryErr.message)
+	return strings.Contains(message, "hive_s3_throttling") ||
+		strings.Contains(message, "please reduce your request rate") ||
+		strings.Contains(message, "slowdown") ||
+		strings.Contains(message, "status code: 503")
+}
+
 func (c *Connection) executeQuery(ctx context.Context, client *athena.Client, sql, workgroup, outputLocation string, args []string) (*string, error) {
+	for attempt := 0; ; attempt++ {
+		queryID, err := c.executeQueryOnce(ctx, client, sql, workgroup, outputLocation, args)
+		if err == nil {
+			return queryID, nil
+		}
+		if ctx.Err() != nil || !isAthenaS3Throttling(err) || attempt >= athenaQueryMaxRetries {
+			return nil, err
+		}
+
+		delay := athenaQueryRetryDelay << attempt
+		if c.logger != nil {
+			c.logger.Warn(
+				"Athena query hit S3 throttling; retrying",
+				zap.Int("attempt", attempt+1),
+				zap.Int("max_retries", athenaQueryMaxRetries),
+				zap.Duration("retry_delay", delay),
+				zap.Error(err),
+				observability.ZapCtx(ctx),
+			)
+		}
+
+		timer := time.NewTimer(delay)
+		select {
+		case <-timer.C:
+		case <-ctx.Done():
+			timer.Stop()
+			return nil, errors.Join(err, ctx.Err())
+		}
+	}
+}
+
+func (c *Connection) executeQueryOnce(ctx context.Context, client *athena.Client, sql, workgroup, outputLocation string, args []string) (*string, error) {
 	executeParams := &athena.StartQueryExecutionInput{
 		QueryString: aws.String(sql),
 	}
@@ -342,7 +404,11 @@ func (c *Connection) executeQuery(ctx context.Context, client *athena.Client, sq
 		case types2.QueryExecutionStateCancelled:
 			return nil, fmt.Errorf("Athena query execution cancelled")
 		case types2.QueryExecutionStateFailed:
-			return nil, fmt.Errorf("Athena query execution failed: %s", aws.ToString(status.QueryExecution.Status.AthenaError.ErrorMessage))
+			message := ""
+			if status.QueryExecution.Status.AthenaError != nil {
+				message = aws.ToString(status.QueryExecution.Status.AthenaError.ErrorMessage)
+			}
+			return nil, &athenaQueryFailedError{message: message}
 		}
 
 		// Wait a second before polling again.

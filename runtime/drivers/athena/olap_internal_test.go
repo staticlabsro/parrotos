@@ -1,6 +1,7 @@
 package athena
 
 import (
+	"errors"
 	"testing"
 	"time"
 
@@ -38,4 +39,46 @@ func TestGetTimeDimensionParameter(t *testing.T) {
 	d := DialectAthena
 	require.Equal(t, "CAST(? AS TIMESTAMP)", d.GetTimeDimensionParameter(runtimev1.Type_CODE_TIMESTAMP))
 	require.Equal(t, "CAST(? AS DATE)", d.GetTimeDimensionParameter(runtimev1.Type_CODE_DATE))
+}
+
+func TestIsAthenaS3Throttling(t *testing.T) {
+	tests := []struct {
+		name string
+		err  error
+		want bool
+	}{
+		{
+			name: "S3 throttling",
+			err: &athenaQueryFailedError{
+				message: "HIVE_S3_THROTTLING: Please reduce your request rate. (Service: S3, Status Code: 503, Request ID: HA0A6BH87ESRC2ZJ)",
+			},
+			want: true,
+		},
+		{
+			name: "S3 slowdown without the Athena code",
+			err:  &athenaQueryFailedError{message: "Please reduce your request rate."},
+			want: true,
+		},
+		{
+			name: "other Athena failure",
+			err:  &athenaQueryFailedError{message: "SYNTAX_ERROR: line 1:1"},
+			want: false,
+		},
+		{
+			name: "transient API error is not a query failure",
+			err:  errors.New("HIVE_S3_THROTTLING: Please reduce your request rate."),
+			want: false,
+		},
+		{
+			name: "nil",
+			err:  nil,
+			want: false,
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			require.Equal(t, test.want, isAthenaS3Throttling(test.err))
+		})
+	}
 }

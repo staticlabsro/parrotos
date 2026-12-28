@@ -13,6 +13,7 @@
     isOnboardingPage,
     isPublicReportPage,
     withinOrganization,
+    withinProject,
   } from "@statsparrot/web-admin/features/navigation/nav-utils";
   import { initCloudMetrics } from "@statsparrot/web-admin/features/telemetry/initCloudMetrics";
   import BannerCenter from "@statsparrot/web-common/components/banner/BannerCenter.svelte";
@@ -27,6 +28,7 @@
   import { onMount } from "svelte";
   import ErrorBoundary from "../components/errors/ErrorBoundary.svelte";
   import OrgHeader from "../features/organizations/OrgHeader.svelte";
+  import OrganizationTabs from "../features/organizations/OrganizationTabs.svelte";
   import "@statsparrot/web-common/app.css";
   import * as Tooltip from "@statsparrot/web-common/components/tooltip-v2";
   import { themeControl } from "@statsparrot/web-common/features/themes/theme-control";
@@ -51,6 +53,7 @@
 
   $: ({
     params: { organization: organizationName },
+    url: { pathname },
   } = $page);
 
   $: organization = organizationName;
@@ -100,6 +103,7 @@
   });
 
   $: isEmbed = isEmbedPage($page);
+  $: withinOnlyOrg = withinOrganization($page) && !withinProject($page);
 
   // Onboarding pages like the project invite page, org/project welcome page, and project create page should hide the top bar and billing manager
   $: onOnboardingPage = isOnboardingPage($page);
@@ -158,15 +162,19 @@
       {#if !hideBillingManager}
         <BillingBannerManager {organization} {organizationPermissions} />
       {/if}
-      {#if !isEmbed && !hideTopBar && !withinOrganization($page)}
-        <!-- Pages outside an organization (sign-in, auth callbacks, request
-             access) keep the standalone header; organization and project
-             pages get the shell instead. -->
+      {#if !isEmbed && !hideTopBar && !withinProject($page)}
         <OrgHeader
           readProjects={organizationPermissions?.readProjects}
           {planDisplayName}
           {organizationLogoUrl}
         />
+        {#if withinOnlyOrg}
+          <OrganizationTabs
+            {organization}
+            {organizationPermissions}
+            {pathname}
+          />
+        {/if}
       {/if}
       <ErrorBoundary>
         <slot />

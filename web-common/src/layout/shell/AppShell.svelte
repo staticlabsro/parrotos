@@ -46,6 +46,7 @@
   let width = $state($shellSidebarWidth);
   let resizing = $state(false);
   let narrow = $state(false);
+  let narrowDrawerOpen = $state(false);
   let mounted = $state(false);
 
   // Persist only after the first frame so a stored width is not written back
@@ -59,14 +60,14 @@
       `(max-width: ${SHELL_NARROW_BREAKPOINT}px)`,
     );
 
-    // On a narrow viewport the sidebar is a drawer, so it starts closed; on a
-    // wide one the stored preference wins.
-    if (query.matches) shellSidebarOpen.set(false);
+    // On a narrow viewport the sidebar is a drawer, so it starts closed. The
+    // stored preference belongs to the wide layout; collapsing here must not
+    // overwrite it, or the sidebar never comes back when the window grows.
     narrow = query.matches;
 
     const onChange = (event: MediaQueryListEvent) => {
       narrow = event.matches;
-      if (event.matches) shellSidebarOpen.set(false);
+      narrowDrawerOpen = false;
     };
     query.addEventListener("change", onChange);
     mounted = true;
@@ -74,7 +75,8 @@
     return () => query.removeEventListener("change", onChange);
   });
 
-  const sidebarVisible = $derived($shellSidebarOpen && !narrow);
+  const sidebarOpen = $derived(narrow ? narrowDrawerOpen : $shellSidebarOpen);
+  const sidebarVisible = $derived(sidebarOpen && !narrow);
 
   // The title sits on the content column's edge, past the sidebar when it is
   // open; collapsed, it starts past the toggle.
@@ -96,6 +98,14 @@
       event.key.toLowerCase() === "b"
     ) {
       event.preventDefault();
+      toggleSidebar();
+    }
+  }
+
+  function toggleSidebar() {
+    if (narrow) {
+      narrowDrawerOpen = !narrowDrawerOpen;
+    } else {
       shellSidebarOpen.update((open) => !open);
     }
   }
@@ -106,7 +116,7 @@
 <div class="shell">
   <header class="titlebar">
     <div class="tb-leading">
-      <SidebarToggle />
+      <SidebarToggle open={sidebarOpen} ontoggle={toggleSidebar} />
     </div>
 
     {#if title}
@@ -125,12 +135,12 @@
       {@render rail()}
     </div>
 
-    {#if $shellSidebarOpen && narrow}
+    {#if narrow && narrowDrawerOpen}
       <button
         type="button"
         class="scrim"
         aria-label="Close sidebar"
-        onclick={() => shellSidebarOpen.set(false)}
+        onclick={() => (narrowDrawerOpen = false)}
       ></button>
     {/if}
 
@@ -139,7 +149,7 @@
       style:margin-right="{CARD_INSET}px"
       style:margin-bottom="{CARD_INSET}px"
     >
-      {#if $shellSidebarOpen}
+      {#if sidebarOpen}
         <aside
           class="side"
           class:overlay={narrow}

@@ -22,7 +22,9 @@ export const SHELL_NARROW_BREAKPOINT = 900;
 // Session-scoped: the narrow-viewport drawer starts closed, and that must not
 // follow the user back to a desktop window.
 export const shellSidebarOpen = sessionStorageStore<boolean>(
-  "shell-sidebar-open",
+  // v2: earlier sessions stored the automatic collapse from a narrow viewport,
+  // so they must start from the default after the narrow-width fix.
+  "shell-sidebar-open-v2",
   SHELL_SIDEBAR_DEFAULTS.open,
 );
 

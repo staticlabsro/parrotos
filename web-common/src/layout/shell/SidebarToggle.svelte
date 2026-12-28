@@ -7,20 +7,23 @@
 -->
 <script lang="ts">
   import { PanelLeftClose, PanelLeftOpen } from "lucide-svelte";
-  import { shellSidebarOpen } from "./shell-store";
 
-  let { label = "Toggle sidebar" }: { label?: string } = $props();
+  let {
+    label = "Toggle sidebar",
+    open,
+    ontoggle,
+  }: { label?: string; open: boolean; ontoggle: () => void } = $props();
 </script>
 
 <button
   type="button"
   class="sidebar-toggle"
-  onclick={() => shellSidebarOpen.update((open) => !open)}
+  onclick={ontoggle}
   title="{label} (⌘B)"
   aria-label={label}
-  aria-expanded={$shellSidebarOpen}
+  aria-expanded={open}
 >
-  {#if $shellSidebarOpen}
+  {#if open}
     <PanelLeftClose size={15} />
   {:else}
     <PanelLeftOpen size={15} />

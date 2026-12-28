@@ -4,7 +4,6 @@
   import { m } from "@statsparrot/web-common/lib/i18n/gen/messages";
   import EmptyMeasureIcon from "./EmptyMeasureIcon.svelte";
   import EmptyNoDataIcon from "./EmptyNoDataIcon.svelte";
-  import EmptyTableIcon from "./EmptyTableIcon.svelte";
 
   export let isFetching = false;
   export let assembled = false;
@@ -54,7 +53,7 @@
       {m.dashboard_pivot_no_data()}
     </div>
   {:else}
-    <EmptyTableIcon />
+    <EmptyNoDataIcon />
     <div class="flex flex-col items-center gap-y-2">
       <div class="font-semibold text-fg-primary mt-1 text-lg">
         {m.dashboard_pivot_table_lonely()}

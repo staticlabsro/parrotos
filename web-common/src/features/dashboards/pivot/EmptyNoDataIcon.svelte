@@ -1,5 +1,5 @@
 <script lang="ts">
-  export let size = "240";
+  export let size = "180";
 </script>
 
 <img

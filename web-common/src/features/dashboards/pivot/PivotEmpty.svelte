@@ -2,7 +2,6 @@
   import Spinner from "../../entity-management/Spinner.svelte";
   import { EntityStatus } from "../../entity-management/types";
   import { m } from "@statsparrot/web-common/lib/i18n/gen/messages";
-  import EmptyMeasureIcon from "./EmptyMeasureIcon.svelte";
   import EmptyNoDataIcon from "./EmptyNoDataIcon.svelte";
 
   export let isFetching = false;
@@ -27,7 +26,6 @@
       </div>
     {/if}
   {:else if hasColumnAndNoMeasure}
-    <EmptyMeasureIcon />
     <div class="flex flex-col items-center gap-y-2">
       <div class="font-semibold text-fg-primary mt-1 text-lg">
         {m.dashboard_pivot_keep_it_up()}

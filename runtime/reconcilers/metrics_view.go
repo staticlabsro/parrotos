@@ -2,12 +2,19 @@ package reconcilers
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
+	"sync"
+	"time"
 
 	runtimev1 "github.com/staticlabs/statsparrot/proto/gen/statsparrot/runtime/v1"
 	"github.com/staticlabs/statsparrot/runtime"
 	"github.com/staticlabs/statsparrot/runtime/metricsview/executor"
+	"github.com/staticlabs/statsparrot/runtime/pkg/observability"
+	"go.uber.org/zap"
+	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -16,11 +23,63 @@ func init() {
 }
 
 type MetricsViewReconciler struct {
-	C *runtime.Controller
+	C               *runtime.Controller
+	validationMu    sync.Mutex
+	validationCache map[string]metricsViewValidationCacheEntry
+}
+
+// metricsViewValidationCacheTTL bounds how long an unchanged metrics view is
+// trusted without revalidating it. Validation is cheap for most connectors but
+// expensive for Athena, where every EXPLAIN, LIMIT 0 and information_schema
+// lookup turns into S3 requests.
+const metricsViewValidationCacheTTL = 6 * time.Hour
+
+type metricsViewValidationCacheEntry struct {
+	key         string
+	validatedAt time.Time
 }
 
 func newMetricsViewReconciler(ctx context.Context, c *runtime.Controller) (runtime.Reconciler, error) {
-	return &MetricsViewReconciler{C: c}, nil
+	return &MetricsViewReconciler{
+		C:               c,
+		validationCache: make(map[string]metricsViewValidationCacheEntry),
+	}, nil
+}
+
+func metricsViewSpecHash(spec *runtimev1.MetricsViewSpec) (string, error) {
+	data, err := proto.MarshalOptions{Deterministic: true}.Marshal(spec)
+	if err != nil {
+		return "", err
+	}
+	sum := sha256.Sum256(data)
+	return hex.EncodeToString(sum[:]), nil
+}
+
+func (r *MetricsViewReconciler) validationCacheGet(name, key string) bool {
+	r.validationMu.Lock()
+	defer r.validationMu.Unlock()
+
+	entry, ok := r.validationCache[name]
+	return ok &&
+		entry.key == key &&
+		time.Since(entry.validatedAt) < metricsViewValidationCacheTTL
+}
+
+func (r *MetricsViewReconciler) validationCacheSet(name, key string) {
+	r.validationMu.Lock()
+	defer r.validationMu.Unlock()
+
+	r.validationCache[name] = metricsViewValidationCacheEntry{
+		key:         key,
+		validatedAt: time.Now(),
+	}
+}
+
+func (r *MetricsViewReconciler) validationCacheDelete(name string) {
+	r.validationMu.Lock()
+	defer r.validationMu.Unlock()
+
+	delete(r.validationCache, name)
 }
 
 func (r *MetricsViewReconciler) Close(ctx context.Context) error {
@@ -65,6 +124,13 @@ func (r *MetricsViewReconciler) Reconcile(ctx context.Context, n *runtimev1.Reso
 	// Exit early for deletion
 	if self.Meta.DeletedOn != nil {
 		return runtime.ReconcileResult{}
+	}
+
+	// Hash the spec before validation normalizes it in place, so an unchanged
+	// file keeps the same key across reconciles.
+	specHash, err := metricsViewSpecHash(mv.Spec)
+	if err != nil {
+		return runtime.ReconcileResult{Err: fmt.Errorf("failed to hash metrics view spec: %w", err)}
 	}
 
 	// Get instance config
@@ -132,11 +198,32 @@ func (r *MetricsViewReconciler) Reconcile(ctx context.Context, n *runtimev1.Reso
 		}
 	}
 
-	// NOTE: In other reconcilers, state like spec_hash and refreshed_on is used to avoid redundant reconciles.
-	// We don't do that here because none of the operations below are particularly expensive.
-	// So it doesn't really matter if they run a bit more often than necessary ¯\_(ツ)_/¯.
-
 	// NOTE: Not checking refs for errors since they may still be valid even if they have errors. Instead, we just validate the metrics view against the table name.
+
+	// Validation is cheap for most connectors, but Athena turns every EXPLAIN,
+	// LIMIT 0 and information_schema lookup into S3 requests. The controller can
+	// re-reconcile unchanged metrics views periodically, so reuse a successful
+	// validation while the spec, resolved model data and connector shape are
+	// unchanged. Derived metrics views depend on their parent's state, which is
+	// not in this key, so they always validate.
+	cacheKey := specHash
+	if dataRefreshedOn != nil {
+		cacheKey += "|" + dataRefreshedOn.AsTime().UTC().Format(time.RFC3339Nano)
+	}
+	if hasInternalRef {
+		cacheKey += "|internal"
+	}
+	if mv.Spec.Parent == "" && mv.State.ValidSpec != nil && r.validationCacheGet(n.Name, cacheKey) {
+		r.C.Logger.Debug(
+			"Skipping unchanged metrics view validation",
+			zap.String("name", n.Name),
+			observability.ZapCtx(ctx),
+		)
+		return runtime.ReconcileResult{}
+	}
+	// A cache miss means the spec, data or TTL changed. Drop the old entry so a
+	// failed validation cannot later match an obsolete successful result.
+	r.validationCacheDelete(n.Name)
 
 	// Validate the metrics view and update ValidSpec
 	e, err := executor.New(ctx, r.C.Runtime, r.C.InstanceID, mv.Spec, !hasInternalRef, runtime.ResolvedSecurityOpen, 0, nil)
@@ -180,6 +267,7 @@ func (r *MetricsViewReconciler) Reconcile(ctx context.Context, n *runtimev1.Reso
 	if err != nil {
 		return runtime.ReconcileResult{Err: err}
 	}
+	r.validationCacheSet(n.Name, cacheKey)
 
 	return runtime.ReconcileResult{}
 }
